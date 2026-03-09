@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>АльтернативА МИС</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f0f4ff;--card:rgba(255,255,255,.88);
+  --border:rgba(99,120,210,.13);--border2:rgba(99,120,210,.22);
+  --blue:#4a6cf7;--blue2:#3b5bdb;--lav:#818cf8;--blue-l:#e8edff;
+  --rose:#f472b6;--rose2:#ec4899;--rose-l:#fce7f3;
+  --mint:#34d399;--amber:#f59e0b;--red:#f43f5e;--sky:#38bdf8;
+  --text:#1e2246;--text2:#4a5080;--text3:#8892b8;--text4:#bcc3e0;
+  --sh:0 4px 24px rgba(74,108,247,.08);--sh2:0 8px 40px rgba(74,108,247,.14);
+  --font:'DM Sans',sans-serif;--serif:'Playfair Display',serif;--mono:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font);background:var(--bg);color:var(--text);}
+body::before{content:'';position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 80% 60% at 15% 10%,rgba(168,180,255,.38) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 50% at 85% 80%,rgba(244,114,182,.22) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 40% at 60% 35%,rgba(56,189,248,.16) 0%,transparent 60%),#f0f4ff;
+  pointer-events:none;}
+
+/* ── LOGIN ── */
+#login{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;}
+#login::before{content:’’;position:absolute;inset:0;
+background:radial-gradient(ellipse 80% 70% at 20% 20%,rgba(130,140,255,.45) 0%,transparent 55%),
+radial-gradient(ellipse 60% 50% at 80% 75%,rgba(244,114,182,.3) 0%,transparent 55%),#e8ecff;}
+.lcard{position:relative;z-index:1;background:rgba(255,255,255,.9);backdrop-filter:blur(30px);
+border:1px solid rgba(255,255,255,.9);border-radius:28px;padding:44px 42px;width:430px;
+box-shadow:0 24px 80px rgba(74,108,247,.22);}
+.lico{width:60px;height:60px;border-radius:18px;background:linear-gradient(135deg,var(–blue),var(–lav));
+display:flex;align-items:center;justify-content:center;font-size:26px;
+margin:0 auto 12px;box-shadow:0 8px 24px rgba(74,108,247,.35);}
+.lname{font-family:var(–serif);font-size:24px;font-weight:600;color:var(–text);text-align:center;}
+.lsub{font-size:10px;color:var(–text3);letter-spacing:2px;text-transform:uppercase;text-align:center;margin-top:4px;margin-bottom:26px;}
+.lroles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px;}
+.lrole{padding:10px 6px;border-radius:12px;border:1.5px solid var(–border2);background:#fff;
+font-size:11px;font-weight:600;color:var(–text2);cursor:pointer;text-align:center;transition:all .2s;}
+.lrole:hover{border-color:var(–blue);color:var(–blue);}
+.lrole.on{border-color:var(–blue);background:var(–blue-l);color:var(–blue2);}
+.lrole span{font-size:20px;display:block;margin-bottom:4px;}
+.ll{display:block;font-size:10px;font-weight:700;color:var(–text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.li{width:100%;background:#fff;border:1.5px solid var(–border2);border-radius:11px;
+padding:11px 15px;font-size:14px;font-family:var(–font);color:var(–text);outline:none;transition:all .2s;margin-bottom:12px;}
+.li:focus{border-color:var(–blue);box-shadow:0 0 0 3px rgba(74,108,247,.1);}
+.lbtn{width:100%;padding:13px;background:linear-gradient(135deg,var(–blue),var(–lav));
+border:none;border-radius:12px;color:#fff;font-size:14px;font-weight:700;
+font-family:var(–font);cursor:pointer;box-shadow:0 6px 20px rgba(74,108,247,.35);transition:all .2s;}
+.lbtn:hover{transform:translateY(-1px);}
+.lerr{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.25);color:#be123c;
+border-radius:9px;padding:9px 13px;font-size:12px;margin-bottom:12px;display:none;}
+.lhint{font-size:11px;color:var(–text3);text-align:center;margin-top:14px;line-height:1.7;}
+
+/* ── APP ── */
+#app{display:none;height:100vh;flex-direction:column;position:relative;z-index:1;}
+#app.vis{display:flex;}
+.ai{display:flex;flex:1;overflow:hidden;}
+
+/* TOPBAR */
+.tb{height:56px;background:rgba(255,255,255,.75);backdrop-filter:blur(20px);
+border-bottom:1px solid var(–border);display:flex;align-items:center;padding:0 20px;gap:12px;flex-shrink:0;z-index:10;}
+.trb{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:20px;font-size:11px;font-weight:700;}
+.trb.dir{background:rgba(139,92,246,.12);color:#6d28d9;border:1px solid rgba(139,92,246,.25);}
+.trb.doc{background:rgba(74,108,247,.1);color:var(–blue2);border:1px solid rgba(74,108,247,.2);}
+.trb.adm{background:rgba(244,114,182,.1);color:var(–rose2);border:1px solid rgba(244,114,182,.2);}
+.tsrch{display:flex;align-items:center;gap:7px;background:#f8f9ff;border:1.5px solid var(–border);
+border-radius:11px;padding:7px 13px;width:210px;transition:all .2s;}
+.tsrch:focus-within{border-color:var(–blue);background:#fff;}
+.tsrch input{background:none;border:none;outline:none;font-size:13px;font-family:var(–font);color:var(–text);width:100%;}
+.tsrch input::placeholder{color:var(–text4);}
+.tright{margin-left:auto;display:flex;align-items:center;gap:9px;}
+.ibtn{width:35px;height:35px;border-radius:9px;background:var(–card);border:1px solid var(–border);
+display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;position:relative;}
+.ibtn:hover{border-color:var(–blue);}
+.npip{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(–rose);border:1.5px solid #fff;}
+.lout{display:flex;align-items:center;gap:5px;padding:6px 13px;border-radius:9px;
+background:#fff;border:1.5px solid var(–border2);font-size:12px;font-weight:600;
+color:var(–text3);cursor:pointer;transition:all .2s;font-family:var(–font);}
+.lout:hover{border-color:var(–red);color:var(–red);}
+
+/* SIDEBAR */
+.sb{width:242px;flex-shrink:0;background:rgba(255,255,255,.72);backdrop-filter:blur(20px);
+border-right:1px solid var(–border);display:flex;flex-direction:column;overflow-y:auto;}
+.sb::-webkit-scrollbar{width:3px;}
+.sb::-webkit-scrollbar-thumb{background:var(–border2);}
+.slg{padding:20px 16px 16px;border-bottom:1px solid var(–border);}
+.slg-row{display:flex;align-items:center;gap:9px;margin-bottom:3px;}
+.slg-i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(–blue),var(–lav));
+display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 4px 12px rgba(74,108,247,.28);}
+.slg-n{font-family:var(–serif);font-size:16px;color:var(–text);font-weight:600;}
+.slg-s{font-size:9px;color:var(–text3);letter-spacing:2px;text-transform:uppercase;padding-left:41px;}
+.ng{padding:11px 9px 3px;}
+.nl{font-size:9px;font-weight:700;color:var(–text4);text-transform:uppercase;letter-spacing:2.5px;padding:0 7px;margin-bottom:5px;display:block;}
+.ni{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:9px;cursor:pointer;
+font-size:13px;font-weight:500;color:var(–text2);transition:all .2s;position:relative;margin-bottom:1px;}
+.ni:hover{background:rgba(74,108,247,.06);color:var(–blue);}
+.ni.on{background:linear-gradient(135deg,rgba(74,108,247,.13),rgba(129,140,248,.08));color:var(–blue);font-weight:600;
+box-shadow:inset 0 0 0 1px rgba(74,108,247,.15);}
+.ni.on::before{content:’’;position:absolute;left:0;top:50%;transform:translateY(-50%);
+width:3px;height:55%;background:var(–blue);border-radius:0 2px 2px 0;}
+.ni-i{font-size:14px;width:18px;text-align:center;}
+.nbdg{margin-left:auto;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;}
+.nb-b{background:linear-gradient(135deg,var(–blue),var(–lav));color:#fff;}
+.nb-r{background:linear-gradient(135deg,var(–rose),var(–rose2));color:#fff;}
+.ni.lk{opacity:.38;cursor:not-allowed;pointer-events:none;}
+.ni.lk::after{content:‘🔒’;font-size:9px;margin-left:auto;}
+.sftr{margin-top:auto;padding:12px;border-top:1px solid var(–border);}
+.uchp{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;background:var(–blue-l);}
+.uava{width:31px;height:31px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-size:11px;font-weight:700;color:#fff;flex-shrink:0;}
+.un{font-size:12px;font-weight:700;color:var(–text);}
+.ur{font-size:10px;color:var(–text3);}
+.odot{width:7px;height:7px;border-radius:50%;background:var(–mint);box-shadow:0 0 6px var(–mint);margin-left:auto;}
+
+/* CONTENT */
+.cnt{flex:1;overflow-y:auto;padding:20px 22px;}
+.cnt::-webkit-scrollbar{width:4px;}
+.cnt::-webkit-scrollbar-thumb{background:var(–border2);border-radius:2px;}
+.page{display:none;animation:fu .22s ease;}
+.page.on{display:block;}
+@keyframes fu{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+.aden{display:flex;flex-direction:column;align-items:center;justify-content:center;height:300px;gap:10px;color:var(–text3);}
+.aden .ai2{font-size:48px;}.aden h3{font-family:var(–serif);font-size:20px;color:var(–text2);}
+.aden p{font-size:13px;text-align:center;max-width:320px;line-height:1.6;}
+
+.card{background:var(–card);backdrop-filter:blur(16px);border:1px solid var(–border);border-radius:15px;padding:18px;box-shadow:var(–sh);}
+.ct{font-size:10px;font-weight:700;color:var(–text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:13px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.sct{font-size:10px;font-weight:700;color:var(–blue2);text-transform:uppercase;letter-spacing:1.5px;
+margin-bottom:9px;padding-bottom:6px;border-bottom:1px solid var(–blue-l);}
+
+.sc{border-radius:15px;padding:16px;position:relative;overflow:hidden;box-shadow:var(–sh2);color:#fff;}
+.sc.blue{background:linear-gradient(135deg,#4a6cf7,#748ffc);}
+.sc.rose{background:linear-gradient(135deg,#f472b6,#ec4899);}
+.sc.mint{background:linear-gradient(135deg,#10b981,#34d399);}
+.sc.amber{background:linear-gradient(135deg,#f59e0b,#fbbf24);}
+.sc.sky{background:linear-gradient(135deg,#0ea5e9,#38bdf8);}
+.sc.purple{background:linear-gradient(135deg,#8b5cf6,#a78bfa);}
+.sc::after{content:’’;position:absolute;right:-18px;bottom:-18px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.1);}
+.sc-i{font-size:22px;position:absolute;right:12px;top:12px;opacity:.22;z-index:2;}
+.sc-v{font-size:26px;font-weight:700;font-family:var(–serif);letter-spacing:-1px;}
+.sc-l{font-size:10px;opacity:.85;margin-top:3px;}
+.sc-s{font-size:10px;opacity:.7;margin-top:6px;}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;}
+.split{display:grid;grid-template-columns:1fr 310px;gap:13px;align-items:start;}
+
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;border-radius:9px;border:none;
+font-size:12px;font-weight:600;font-family:var(–font);cursor:pointer;transition:all .2s;white-space:nowrap;}
+.bp{background:linear-gradient(135deg,var(–blue),var(–lav));color:#fff;box-shadow:0 4px 14px rgba(74,108,247,.28);}
+.bp:hover{transform:translateY(-1px);}
+.bg{background:#fff;color:var(–text2);border:1.5px solid var(–border2);}
+.bg:hover{border-color:var(–blue);color:var(–blue);}
+.bm{background:linear-gradient(135deg,#10b981,#34d399);color:#fff;}
+.bd{background:linear-gradient(135deg,var(–red),#fb7185);color:#fff;}
+.sm{padding:5px 11px;font-size:11px;border-radius:7px;}
+.xs{padding:3px 8px;font-size:10px;border-radius:6px;}
+
+.b{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:700;}
+.b-bl{background:var(–blue-l);color:var(–blue2);}
+.b-ro{background:var(–rose-l);color:var(–rose2);}
+.b-mi{background:rgba(52,211,153,.12);color:#059669;}
+.b-am{background:rgba(245,158,11,.12);color:#d97706;}
+.b-re{background:rgba(244,63,94,.1);color:var(–red);}
+.b-pu{background:rgba(139,92,246,.1);color:#7c3aed;}
+.b-gr{background:rgba(148,163,184,.12);color:var(–text3);}
+.b-sk{background:rgba(56,189,248,.12);color:#0284c7;}
+
+table{width:100%;border-collapse:collapse;font-size:13px;}
+thead th{text-align:left;padding:8px 12px;font-size:9px;font-weight:700;color:var(–text3);text-transform:uppercase;letter-spacing:1.5px;border-bottom:1px solid var(–border);}
+tbody tr{border-bottom:1px solid rgba(99,120,210,.06);transition:background .12s;}
+tbody tr:hover{background:rgba(74,108,247,.03);}
+tbody td{padding:10px 12px;}
+
+.fl{display:block;font-size:10px;font-weight:700;color:var(–text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;}
+.fc{width:100%;background:#fff;border:1.5px solid var(–border2);border-radius:9px;
+padding:8px 12px;color:var(–text);font-size:13px;font-family:var(–font);outline:none;transition:all .2s;}
+.fc:focus{border-color:var(–blue);box-shadow:0 0 0 3px rgba(74,108,247,.09);}
+.fc::placeholder{color:var(–text4);}
+.fg{margin-bottom:12px;}
+.fr{display:grid;gap:10px;grid-template-columns:1fr 1fr;}
+.fr3{display:grid;gap:10px;grid-template-columns:1fr 1fr 1fr;}
+
+.vas{display:flex;align-items:center;gap:10px;background:var(–blue-l);border-radius:11px;padding:10px 13px;}
+.vas input[type=range]{flex:1;accent-color:var(–blue);height:4px;cursor:pointer;}
+.vas-n{font-size:22px;font-weight:700;font-family:var(–serif);color:var(–blue);min-width:30px;text-align:center;}
+
+.cl{display:flex;flex-direction:column;gap:5px;}
+.cr{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;
+background:#f8f9ff;border:1px solid var(–border);cursor:pointer;transition:all .15s;}
+.cr:hover{border-color:rgba(74,108,247,.3);}
+.cr.on{background:var(–blue-l);border-color:rgba(74,108,247,.3);}
+.cr.warn{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.3);}
+.cr input{accent-color:var(–blue);width:13px;height:13px;flex-shrink:0;}
+.cr label{font-size:12px;cursor:pointer;color:var(–text);flex:1;}
+
+.al{padding:10px 13px;border-radius:9px;font-size:12px;display:flex;gap:8px;line-height:1.5;margin-bottom:9px;}
+.a-bl{background:var(–blue-l);border:1px solid rgba(74,108,247,.2);color:var(–blue2);}
+.a-am{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);color:#92400e;}
+.a-re{background:rgba(244,63,94,.08);border:1px solid rgba(244,63,94,.2);color:#be123c;}
+.a-mi{background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.25);color:#065f46;}
+.a-pu{background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.2);color:#6d28d9;}
+
+.tabs{display:flex;background:var(–blue-l);border-radius:10px;padding:3px;gap:2px;margin-bottom:16px;width:fit-content;}
+.tab{padding:6px 15px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;color:var(–text3);transition:all .2s;}
+.tab.on{background:#fff;color:var(–blue);box-shadow:0 2px 8px rgba(74,108,247,.1);}
+
+.aip{background:rgba(255,255,255,.72);backdrop-filter:blur(20px);border:1px solid var(–border);
+border-radius:15px;box-shadow:var(–sh2);overflow:hidden;display:flex;flex-direction:column;}
+.aih{padding:12px 15px;background:linear-gradient(135deg,rgba(74,108,247,.07),rgba(244,114,182,.04));
+border-bottom:1px solid var(–border);display:flex;align-items:center;gap:8px;}
+.aidot{width:7px;height:7px;border-radius:50%;background:var(–mint);animation:pls 2s infinite;}
+@keyframes pls{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(52,211,153,.4);}50%{opacity:.8;box-shadow:0 0 0 6px rgba(52,211,153,0);}}
+.aitl{font-size:13px;font-weight:700;color:var(–text);}
+.aim{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;max-height:260px;}
+.aim::-webkit-scrollbar{width:3px;}
+.aim::-webkit-scrollbar-thumb{background:var(–border2);}
+.am{padding:8px 11px;border-radius:10px;font-size:12px;line-height:1.65;}
+.am.sys{background:var(–blue-l);border-left:3px solid var(–blue);}
+.am.usr{background:var(–rose-l);border-left:3px solid var(–rose);margin-left:14px;}
+.am.bot{background:rgba(52,211,153,.08);border-left:3px solid var(–mint);}
+.amr{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(–text3);margin-bottom:3px;}
+.aif{padding:10px 12px;border-top:1px solid var(–border);display:flex;gap:6px;}
+.aii{flex:1;background:#f8f9ff;border:1.5px solid var(–border2);border-radius:8px;
+padding:7px 11px;font-size:12px;font-family:var(–font);color:var(–text);outline:none;transition:all .2s;}
+.aii:focus{border-color:var(–blue);background:#fff;}
+.ais{padding:7px 12px;background:linear-gradient(135deg,var(–blue),var(–lav));border:none;
+border-radius:8px;color:#fff;font-weight:700;cursor:pointer;font-size:12px;}
+.aild{display:flex;gap:4px;align-items:center;padding:4px;}
+.aild span{width:6px;height:6px;border-radius:50%;background:var(–mint);animation:bg 1.2s infinite;}
+.aild span:nth-child(2){animation-delay:.15s;}.aild span:nth-child(3){animation-delay:.3s;}
+@keyframes bg{0%,100%{transform:scale(1);}50%{transform:scale(1.5);}}
+
+.bc{display:flex;flex-direction:column;gap:8px;}
+.br2{display:flex;align-items:center;gap:8px;}
+.blab{font-size:11px;color:var(–text2);width:106px;flex-shrink:0;}
+.btr{flex:1;height:6px;background:var(–blue-l);border-radius:10px;overflow:hidden;}
+.bfl{height:100%;border-radius:10px;}
+.bvl{font-size:11px;font-weight:700;color:var(–text);width:44px;text-align:right;}
+
+.tl{display:flex;flex-direction:column;}
+.tli{display:flex;gap:12px;}
+.tll{display:flex;flex-direction:column;align-items:center;}
+.tldot{width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+.tlcon{width:1.5px;flex:1;margin:3px 0;background:var(–border);}
+.tlbd{flex:1;padding-bottom:16px;}
+.tlw{font-size:10px;color:var(–text3);font-weight:600;}
+.tlwh{font-size:13px;font-weight:600;color:var(–text);margin:2px 0;}
+.tld2{font-size:12px;color:var(–text2);line-height:1.5;}
+
+.pc{padding:11px;background:#f8f9ff;border-radius:10px;border:1px solid var(–border);margin-bottom:7px;display:flex;align-items:center;gap:10px;}
+.pi{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+
+.sg{display:grid;grid-template-columns:60px repeat(5,1fr);gap:1px;background:var(–border);border-radius:12px;overflow:hidden;}
+.sh{background:var(–blue-l);padding:8px 6px;font-size:9px;font-weight:700;color:var(–blue2);text-transform:uppercase;letter-spacing:1px;}
+.stm{background:#fff;padding:6px;font-size:10px;font-weight:600;color:var(–text3);display:flex;align-items:center;justify-content:center;font-family:var(–mono);}
+.scc{background:#fff;padding:5px;min-height:58px;}
+.ac{padding:5px 7px;border-radius:7px;cursor:pointer;font-size:10px;border-left:3px solid;transition:all .15s;margin-bottom:2px;}
+.ac:hover{transform:translateX(2px);}
+.ac.blue{background:var(–blue-l);border-color:var(–blue);}
+.ac.rose{background:var(–rose-l);border-color:var(–rose);}
+.ac.mint{background:rgba(52,211,153,.1);border-color:var(–mint);}
+.ac.amber{background:rgba(245,158,11,.08);border-color:var(–amber);}
+.acn{font-weight:700;color:var(–text);}
+.act{color:var(–text3);font-size:9px;margin-top:1px;}
+
+.stage{padding:12px 14px;border-radius:10px;border:1px solid;margin-bottom:7px;}
+.s1{background:rgba(74,108,247,.04);border-color:rgba(74,108,247,.2);}
+.s2{background:rgba(16,185,129,.04);border-color:rgba(16,185,129,.2);}
+.s3{background:rgba(245,158,11,.04);border-color:rgba(245,158,11,.2);}
+
+.tplcard{padding:12px 14px;background:#f8f9ff;border:1.5px solid var(–border);border-radius:11px;
+cursor:pointer;transition:all .2s;margin-bottom:7px;}
+.tplcard:hover,.tplcard.sel{border-color:var(–blue);background:var(–blue-l);}
+.tplh{display:flex;align-items:center;gap:9px;margin-bottom:4px;}
+.tpli{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.tpln{font-size:13px;font-weight:700;color:var(–text);}
+.tpld{font-size:11px;color:var(–text3);}
+
+.urow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;
+background:#f8f9ff;border:1px solid var(–border);margin-bottom:6px;}
+.urow:hover{border-color:rgba(74,108,247,.3);}
+
+.sb2{display:flex;gap:3px;}
+.ss{width:17px;height:4px;border-radius:3px;background:var(–border);}
+.ss.on{background:linear-gradient(90deg,var(–blue),var(–lav));}
+
+.dicom{background:#0a0a1a;border-radius:12px;height:150px;display:flex;align-items:center;justify-content:center;}
+.dicom p{color:rgba(255,255,255,.35);font-size:12px;text-align:center;}
+.photog{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.photop{border-radius:9px;background:var(–blue-l);border:2px dashed var(–border2);height:80px;
+display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;gap:3px;}
+
+.ov{position:fixed;inset:0;background:rgba(30,34,70,.25);backdrop-filter:blur(6px);z-index:300;display:none;align-items:center;justify-content:center;}
+.ov.open{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:24px;width:520px;max-height:85vh;overflow-y:auto;
+box-shadow:0 24px 80px rgba(74,108,247,.2);animation:mIn .22s ease;}
+@keyframes mIn{from{opacity:0;transform:scale(.96) translateY(8px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;}
+.mt2{font-family:var(–serif);font-size:17px;color:var(–text);}
+.mx{width:27px;height:27px;border-radius:7px;background:#f8f9ff;border:1px solid var(–border);
+cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(–text3);}
+.mx:hover{background:var(–red);color:#fff;border-color:var(–red);}
+
+.pth{display:flex;align-items:center;gap:13px;padding:16px;
+background:linear-gradient(135deg,rgba(74,108,247,.07),rgba(244,114,182,.04));
+border-radius:14px;margin-bottom:16px;border:1px solid var(–border);}
+.pta{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+font-size:16px;font-weight:700;color:#fff;flex-shrink:0;box-shadow:0 4px 14px rgba(74,108,247,.22);}
+.ptn{font-family:var(–serif);font-size:18px;color:var(–text);font-weight:600;}
+.ptm{font-size:12px;color:var(–text3);margin-top:2px;}
+
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:#fff;border-radius:12px;
+padding:12px 16px;box-shadow:0 12px 40px rgba(74,108,247,.2);border-left:4px solid var(–blue);
+font-size:13px;font-weight:500;color:var(–text);animation:tIn .25s ease;display:flex;align-items:center;gap:8px;}
+@keyframes tIn{from{opacity:0;transform:translateX(16px);}to{opacity:1;transform:translateX(0);}}
+@media(max-width:1280px){.g4{grid-template-columns:1fr 1fr;}.g5{grid-template-columns:1fr 1fr;}}
+@media(max-width:1100px){.split{grid-template-columns:1fr;}}
+</style>
+
+</head>
+<body>
+
+<!-- LOGIN -->
+
+<div id="login">
+  <div class="lcard">
+    <div class="lico">⚕</div>
+    <div class="lname">АльтернативА</div>
+    <div class="lsub">Медицинская информационная система</div>
+    <div style="margin-bottom:16px;">
+      <label class="ll">Выберите роль</label>
+      <div class="lroles">
+        <div class="lrole on" onclick="selRole(this,'director')" id="rb-d"><span>👑</span>Руководитель</div>
+        <div class="lrole" onclick="selRole(this,'doctor')" id="rb-doc"><span>🩺</span>Врач</div>
+        <div class="lrole" onclick="selRole(this,'admin')" id="rb-a"><span>📋</span>Администратор</div>
+      </div>
+    </div>
+    <div id="lerr" class="lerr">Неверный логин или пароль</div>
+    <label class="ll">Логин</label>
+    <input class="li" id="lu" value="director">
+    <label class="ll">Пароль</label>
+    <input class="li" id="lp" type="password" value="1234" onkeydown="if(event.key==='Enter')login()">
+    <button class="lbtn" onclick="login()">Войти в систему →</button>
+    <div class="lhint"><b>Тестовые аккаунты:</b><br>director/1234 · doctor/1234 · admin/1234</div>
+  </div>
+</div>
+
+<!-- APP -->
+
+<div id="app">
+  <div class="tb">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="font-family:var(--serif);font-size:16px;font-weight:600;color:var(--text);">АльтернативА МИС</div>
+      <div id="trb" class="trb"></div>
+    </div>
+    <div class="tsrch"><span style="color:var(--text3);">🔍</span><input placeholder="Поиск..."></div>
+    <div class="tright">
+      <span style="font-size:12px;color:var(--text3);" id="tname"></span>
+      <div class="ibtn" onclick="openM('m-notif')">🔔<div class="npip"></div></div>
+      <button class="lout" onclick="logout()">← Выйти</button>
+    </div>
+  </div>
+  <div class="ai">
+    <!-- SIDEBAR -->
+    <aside class="sb">
+      <div class="slg">
+        <div class="slg-row"><div class="slg-i">⚕</div><div class="slg-n">АльтернативА</div></div>
+        <div class="slg-s">МИС Клиники</div>
+      </div>
+      <div class="ng"><span class="nl">Главное</span>
+        <div class="ni on" id="n-dash" onclick="go('dash')"><span class="ni-i">🏠</span>Дашборд</div>
+        <div class="ni" id="n-sched" onclick="go('sched')"><span class="ni-i">📅</span>Расписание<span class="nbdg nb-b">4</span></div>
+      </div>
+      <div class="ng"><span class="nl">Пациенты</span>
+        <div class="ni" id="n-patients" onclick="go('patients')"><span class="ni-i">👥</span>База пациентов</div>
+        <div class="ni" id="n-emr" onclick="go('emr')"><span class="ni-i">🩺</span>Приём / ЭМК</div>
+        <div class="ni" id="n-rehab" onclick="go('rehab')"><span class="ni-i">🏃</span>Реабилитация</div>
+      </div>
+      <div class="ng"><span class="nl">Процедуры</span>
+        <div class="ni" id="n-prp" onclick="go('prp')"><span class="ni-i">💉</span>PRP-терапия</div>
+        <div class="ni" id="n-uzi" onclick="go('uzi')"><span class="ni-i">🔬</span>УЗИ-диагностика</div>
+        <div class="ni" id="n-pod" onclick="go('pod')"><span class="ni-i">🦶</span>Подология</div>
+      </div>
+      <div class="ng"><span class="nl">Управление</span>
+        <div class="ni" id="n-crm" onclick="go('crm')"><span class="ni-i">💬</span>CRM<span class="nbdg nb-r">3</span></div>
+        <div class="ni" id="n-tpl" onclick="go('tpl')"><span class="ni-i">📝</span>Шаблоны протоколов</div>
+        <div class="ni" id="n-docs" onclick="go('docs')"><span class="ni-i">📄</span>Документы</div>
+        <div class="ni" id="n-analytics" onclick="go('analytics')"><span class="ni-i">📊</span>Аналитика</div>
+        <div class="ni" id="n-stock" onclick="go('stock')"><span class="ni-i">📦</span>Склад</div>
+        <div class="ni" id="n-users" onclick="go('users')"><span class="ni-i">👤</span>Пользователи</div>
+      </div>
+      <div class="sftr">
+        <div class="uchp">
+          <div class="uava" id="sava"></div>
+          <div><div class="un" id="sname"></div><div class="ur" id="srole"></div></div>
+          <div class="odot"></div>
+        </div>
+      </div>
+    </aside>
+
+```
+<!-- CONTENT -->
+<div class="cnt">
+```
+
+<!-- DASHBOARD -->
+
+<div class="page on" id="p-dash">
+  <div class="g5" style="margin-bottom:14px;">
+    <div class="sc blue"><div class="sc-i">👥</div><div class="sc-v">142</div><div class="sc-l">Пациентов</div><div class="sc-s">↑ +8 за март</div></div>
+    <div class="sc rose"><div class="sc-i">📅</div><div class="sc-v">14</div><div class="sc-l">Визитов сегодня</div><div class="sc-s">3 ожидают</div></div>
+    <div class="sc mint"><div class="sc-i">💉</div><div class="sc-v">24</div><div class="sc-l">PRP в марте</div><div class="sc-s">↑ +4</div></div>
+    <div class="sc amber"><div class="sc-i">💰</div><div class="sc-v">₽287к</div><div class="sc-l">Выручка</div><div class="sc-s">↑ +12%</div></div>
+    <div class="sc purple"><div class="sc-i">⭐</div><div class="sc-v">4.9</div><div class="sc-l">NPS</div><div class="sc-s">из 5.0</div></div>
+  </div>
+  <div class="g2" style="margin-bottom:13px;">
+    <div class="card">
+      <div class="ch"><span class="ct">Приёмы сегодня — 9 марта</span><button class="btn bg sm" onclick="go('sched')">Расписание →</button></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div class="ac blue" onclick="go('emr')"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="acn">Смирнова Е.А.</div><div class="act">09:00 · Первичный · Колено</div></div><span class="b b-bl">Ожидает</span></div></div>
+        <div class="ac mint" onclick="go('prp')"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="acn">Козлов В.Н.</div><div class="act">10:30 · PRP №2 · ТБС</div></div><span class="b b-mi">Идёт</span></div></div>
+        <div class="ac amber"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="acn">Петров А.И.</div><div class="act">12:00 · Контрольный</div></div><span class="b b-am">30 мин</span></div></div>
+        <div class="ac rose"><div style="display:flex;justify-content:space-between;align-items:center;"><div><div class="acn">Орлова Н.С.</div><div class="act">14:00 · УЗИ колено</div></div><span class="b b-gr">Запись</span></div></div>
+      </div>
+    </div>
+    <div class="aip">
+      <div class="aih"><div class="aidot"></div><div class="aitl">AI-ассистент АльтернативА</div><span class="b b-mi" style="margin-left:auto;">Claude</span></div>
+      <div class="aim" id="m-dash"><div class="am sys"><div class="amr">🤖 Система</div>Добрый день! Помогу составить протокол, проверить противопоказания или ответить на клинический вопрос.</div></div>
+      <div class="aif"><input class="aii" id="i-dash" placeholder="Задайте вопрос..." onkeydown="if(event.key==='Enter')aiSend('dash')"><button class="ais" onclick="aiSend('dash')">→</button></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">Выручка · Март 2026</span><div style="font-family:var(--serif);font-size:17px;font-weight:600;color:var(--mint);">₽ 287 400</div></div>
+      <div class="bc">
+        <div class="br2"><div class="blab">PRP-терапия</div><div class="btr"><div class="bfl" style="width:72%;background:linear-gradient(90deg,var(--blue),var(--lav));"></div></div><div class="bvl">₽124к</div></div>
+        <div class="br2"><div class="blab">Консультации</div><div class="btr"><div class="bfl" style="width:46%;background:linear-gradient(90deg,var(--mint),#34d399);"></div></div><div class="bvl">₽78к</div></div>
+        <div class="br2"><div class="blab">УЗИ</div><div class="btr"><div class="bfl" style="width:36%;background:linear-gradient(90deg,var(--sky),#38bdf8);"></div></div><div class="bvl">₽52к</div></div>
+        <div class="br2"><div class="blab">Подология</div><div class="btr"><div class="bfl" style="width:20%;background:linear-gradient(90deg,var(--rose),var(--rose2));"></div></div><div class="bvl">₽33к</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Клинические алерты</span><span class="b b-re">2 срочных</span></div>
+      <div class="al a-re">🚨 <div><b>Гришин А.К.</b> — боль 4 дня после PRP. Нужен звонок врача!</div></div>
+      <div class="al a-am">⚠️ <div><b>Козлов В.Н.</b> — варфарин. Уточнить отмену перед PRP сегодня.</div></div>
+      <div class="al a-bl">ℹ️ <div><b>Смирнова Е.А.</b> — не сдала анализы перед PRP №1 (20.03).</div></div>
+      <div class="al a-mi">✅ <div><b>Новиков С.П.</b> — курс PRP завершён. Контроль через 4 нед.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PATIENTS -->
+
+<div class="page" id="p-patients">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><div style="font-family:var(--serif);font-size:20px;font-weight:600;">База пациентов</div><div style="font-size:12px;color:var(--text3);">142 пациента</div></div>
+    <button class="btn bp" id="btn-newpt" onclick="openM('m-newpt')">＋ Новый пациент</button>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>Пациент</th><th>Возраст</th><th>Диагноз МКБ-10</th><th>Последний визит</th><th>Следующий</th><th>Статус</th><th></th></tr></thead>
+    <tbody>
+      <tr onclick="go('emr')" style="cursor:pointer;"><td><b>Смирнова Елена А.</b><br><span style="font-size:11px;color:var(--text3);">+7 916 123-45-67</span></td><td>54·Ж</td><td><span class="b b-bl">M17.1 Гонартроз 2 ст.</span></td><td>09.03.2026</td><td style="color:var(--blue);font-weight:600;">20.03·PRP</td><td><span class="b b-bl">Активный</span></td><td><button class="btn bg xs" onclick="event.stopPropagation();go('emr')">ЭМК →</button></td></tr>
+      <tr><td><b>Козлов Владимир Н.</b><br><span style="font-size:11px;color:var(--text3);">+7 903 456-78-90</span></td><td>62·М</td><td><span class="b b-pu">M16.1 Коксартроз 3 ст.</span></td><td>08.03.2026</td><td style="color:var(--rose);font-weight:600;">Сегодня</td><td><span class="b b-am">PRP курс</span></td><td><button class="btn bg xs">ЭМК →</button></td></tr>
+      <tr><td><b>Петров Андрей И.</b><br><span style="font-size:11px;color:var(--text3);">+7 926 789-01-23</span></td><td>41·М</td><td><span class="b b-mi">M75.1 Тендинопатия ВМП</span></td><td>05.03.2026</td><td>12.03.2026</td><td><span class="b b-mi">Активный</span></td><td><button class="btn bg xs">ЭМК →</button></td></tr>
+      <tr><td><b>Орлова Наталья С.</b><br><span style="font-size:11px;color:var(--text3);">+7 909 234-56-78</span></td><td>49·Ж</td><td><span class="b b-ro">M17.0 Гонартроз</span></td><td>01.03.2026</td><td>09.03·УЗИ</td><td><span class="b b-sk">Первичная</span></td><td><button class="btn bg xs">ЭМК →</button></td></tr>
+      <tr><td><b>Новиков Сергей П.</b><br><span style="font-size:11px;color:var(--text3);">+7 915 345-67-89</span></td><td>58·М</td><td><span class="b b-am">M47.8 Спондилёз L4-L5</span></td><td>25.02.2026</td><td>30.03</td><td><span class="b b-pu">Реабилитация</span></td><td><button class="btn bg xs">ЭМК →</button></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- EMR -->
+
+<div class="page" id="p-emr">
+  <div class="pth">
+    <div class="pta" style="background:linear-gradient(135deg,var(--blue),var(--rose));">СЕ</div>
+    <div>
+      <div class="ptn">Смирнова Елена Александровна</div>
+      <div class="ptm">54 г. · Ж · +7 916 123-45-67 · M17.1 — Гонартроз правого коленного сустава, 2 ст.</div>
+      <div style="display:flex;gap:5px;margin-top:7px;">
+        <span class="b b-bl">Активный</span><span class="b b-am">⚠ НПВС отменить</span><span class="b b-mi">PRP: 20.03</span>
+      </div>
+    </div>
+    <div style="margin-left:auto;display:flex;gap:7px;">
+      <button class="btn bg sm" onclick="openM('m-doc')">📄 Документы</button>
+      <button class="btn bp sm" id="emr-ai-btn" onclick="aiProto()">🤖 AI-протокол</button>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" onclick="swTab(this,'te-exam')">🩺 Осмотр</div>
+    <div class="tab" onclick="swTab(this,'te-hist')">📋 История</div>
+    <div class="tab" onclick="swTab(this,'te-plan')">📌 План</div>
+    <div class="tab" onclick="swTab(this,'te-labs')">🧪 Анализы</div>
+  </div>
+  <div class="split">
+    <div>
+      <div id="te-exam">
+        <div class="card" style="margin-bottom:11px;">
+          <div class="sct">Жалобы и анамнез</div>
+          <div class="fr"><div class="fg"><label class="fl">Зона боли</label><select class="fc"><option>Коленный (правый)</option><option>Коленный (левый)</option><option>Тазобедренный</option><option>Плечевой</option></select></div><div class="fg"><label class="fl">Характер</label><select class="fc"><option>Ноющая</option><option>Острая</option><option>Стартовая</option></select></div></div>
+          <div class="fg"><label class="fl">ВАШ 0–10</label><div class="vas"><span style="font-size:10px;color:var(--text3);">0</span><input type="range" min="0" max="10" value="6" oninput="document.getElementById('vv').textContent=this.value"><span style="font-size:10px;color:var(--text3);">10</span><div class="vas-n" id="vv">6</div></div></div>
+          <div class="fr"><div class="fg"><label class="fl">Усиление при</label><select class="fc"><option>Ходьбе</option><option>Нагрузке</option><option>В покое</option><option>Ночью</option></select></div><div class="fg"><label class="fl">Скованность (мин)</label><input class="fc" type="number" value="20"></div></div>
+          <div class="fg"><label class="fl">Анамнез</label><textarea class="fc" rows="2">Жалобы 1,5 года. НПВС — временный эффект. МРТ: хондромаляция 2 ст., синовит умеренный.</textarea></div>
+        </div>
+        <div class="card" style="margin-bottom:11px;">
+          <div class="sct">Объективный осмотр</div>
+          <div class="fr3"><div class="fg"><label class="fl">Масса (кг)</label><input class="fc" type="number" value="72"></div><div class="fg"><label class="fl">Рост (см)</label><input class="fc" type="number" value="165"></div><div class="fg"><label class="fl">ИМТ</label><input class="fc" value="26.4" readonly style="color:var(--mint);font-weight:700;"></div></div>
+          <div class="fr"><div class="fg"><label class="fl">Ось</label><select class="fc"><option>Не нарушена</option><option selected>Варусная умеренная</option></select></div><div class="fg"><label class="fl">Отёк</label><select class="fc"><option>Нет</option><option selected>Умеренный (+)</option><option>Выраженный (++)</option></select></div></div>
+          <div class="fr3"><div class="fg"><label class="fl">Сгибание (°)</label><input class="fc" type="number" value="110"></div><div class="fg"><label class="fl">Разгибание (°)</label><input class="fc" type="number" value="-5"></div><div class="fg"><label class="fl">Крепитация</label><select class="fc"><option>Есть</option><option>Нет</option></select></div></div>
+        </div>
+        <div class="card" style="margin-bottom:11px;">
+          <div class="sct">Спец. тесты</div>
+          <div class="cl">
+            <div class="cr on"><input type="checkbox" checked><label>Мак-Мюррей — <b>положительный</b></label></div>
+            <div class="cr"><input type="checkbox"><label>Лахман — отрицательный</label></div>
+            <div class="cr on"><input type="checkbox" checked><label>Апли — <b>положительный</b></label></div>
+            <div class="cr"><input type="checkbox"><label>Выдвижной ящик — отрицательный</label></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="sct">Диагноз и план</div>
+          <div class="fg"><label class="fl">Диагноз МКБ-10</label><input class="fc" value="M17.1 — Первичный гонартроз, правый коленный сустав, 2 стадия"></div>
+          <div class="cl">
+            <div class="cr on"><input type="checkbox" checked><label>💉 PRP-терапия: 3 инъекции × 14 дней</label></div>
+            <div class="cr on"><input type="checkbox" checked><label>🔬 УЗИ контрольное через 4 недели</label></div>
+            <div class="cr on"><input type="checkbox" checked><label>🏃 ЛФК индивидуальная программа</label></div>
+            <div class="cr"><input type="checkbox"><label>🦶 Ортопедические стельки</label></div>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:12px;" id="emr-save">
+            <button class="btn bp sm" onclick="toast('✅ Протокол сохранён в ЭМК')">💾 Сохранить</button>
+            <button class="btn bg sm" onclick="aiProto()">🤖 AI-дополнить</button>
+            <button class="btn bg sm" onclick="openM('m-doc')">📄 Документ</button>
+          </div>
+        </div>
+      </div>
+      <div id="te-hist" style="display:none;">
+        <div class="card">
+          <div class="ct" style="margin-bottom:14px;">История визитов</div>
+          <div class="tl">
+            <div class="tli"><div class="tll"><div class="tldot" style="background:var(--blue-l);color:var(--blue);">🩺</div><div class="tlcon"></div></div><div class="tlbd"><div class="tlw">09.03.2026 · Первичный осмотр</div><div class="tlwh">M17.1 Гонартроз 2 ст. — Иванов П.С.</div><div class="tld2">ВАШ 6/10. Назначен курс PRP ×3. Памятка отправлена.</div></div></div>
+            <div class="tli"><div class="tll"><div class="tldot" style="background:rgba(52,211,153,.15);color:var(--mint);">💉</div><div class="tlcon"></div></div><div class="tlbd"><div class="tlw">20.03.2026 · PRP №1</div><div class="tlwh">Инъекция правый коленный сустав</div><div class="tld2">PRP 4 мл, тромбоциты 980×10⁹/л. УЗИ-навигация. Переносимость хорошая.</div></div></div>
+            <div class="tli"><div class="tll"><div class="tldot" style="background:var(--rose-l);color:var(--rose);">🔬</div></div><div class="tlbd"><div class="tlw">15.02.2026 · УЗИ</div><div class="tlwh">УЗИ правого коленного сустава</div><div class="tld2">Синовит умеренный. Хрящ 1.8 мм. Выпот 4 мл.</div></div></div>
+          </div>
+        </div>
+      </div>
+      <div id="te-plan" style="display:none;">
+        <div class="card">
+          <div class="ct" style="margin-bottom:12px;">Индивидуальный план лечения</div>
+          <div class="al a-bl">🤖 AI-план на основе M17.1, ВАШ 6/10, МРТ и анамнеза.</div>
+          <div class="stage s1"><div style="font-weight:700;margin-bottom:5px;">💉 PRP-терапия (март–апрель)</div><div style="font-size:12px;color:var(--text2);">3 инъекции × 14 дней. УЗИ-навигация. Без НПВС за 3 дня.</div></div>
+          <div class="stage s2"><div style="font-weight:700;margin-bottom:5px;">🔬 Контроль УЗИ (апрель)</div><div style="font-size:12px;color:var(--text2);">Через 4 нед после PRP №3. Оценка хряща и синовита.</div></div>
+          <div class="stage s3"><div style="font-weight:700;margin-bottom:5px;">🏃 ЛФК / Реабилитация</div><div style="font-size:12px;color:var(--text2);">Квадрицепс, ягодичные. Велотренажёр 20 мин/день.</div></div>
+        </div>
+      </div>
+      <div id="te-labs" style="display:none;">
+        <div class="card">
+          <div class="ch"><div class="ct">Лабораторные данные</div><button class="btn bg sm" onclick="toast('+ Добавление анализа')">+ Добавить</button></div>
+          <table><thead><tr><th>Показатель</th><th>Значение</th><th>Норма</th><th>Статус</th><th>Дата</th></tr></thead><tbody>
+            <tr><td>Тромбоциты</td><td><b>234 × 10⁹/л</b></td><td>150–400</td><td><span class="b b-mi">✓ Норма</span></td><td>01.03.2026</td></tr>
+            <tr><td>СОЭ</td><td><b>18 мм/ч</b></td><td>до 20</td><td><span class="b b-mi">✓ Норма</span></td><td>01.03.2026</td></tr>
+            <tr><td>Мочевая кислота</td><td><b>380 мкмоль/л</b></td><td>до 360</td><td><span class="b b-am">↑ Выше</span></td><td>01.03.2026</td></tr>
+            <tr><td>НПВС</td><td colspan="2">Диклофенак 75 мг — отменить за 3 дня до PRP</td><td><span class="b b-re">⚠ Внимание</span></td><td>—</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="aip" style="margin-bottom:11px;">
+        <div class="aih"><div class="aidot"></div><div class="aitl">AI — Пациент</div></div>
+        <div class="aim" id="m-emr"><div class="am sys"><div class="amr">🤖 Анализ</div><b>Смирнова Е.А., 54 г.</b> — M17.1, ВАШ 6/10.<br>Рекомендую: PRP ×3, интервал 2 нед. Отменить НПВС за 3 дня.</div></div>
+        <div class="aif"><input class="aii" id="i-emr" placeholder="Вопрос по пациенту..." onkeydown="if(event.key==='Enter')aiSend('emr')"><button class="ais" onclick="aiSend('emr')">→</button></div>
+      </div>
+      <div class="card">
+        <div class="ct">⚠️ Противопоказания PRP</div>
+        <div class="cl">
+          <div class="cr on"><input type="checkbox" checked disabled><label>✅ Онкология — нет</label></div>
+          <div class="cr on"><input type="checkbox" checked disabled><label>✅ Тромбоциты — норма</label></div>
+          <div class="cr on"><input type="checkbox" checked disabled><label>✅ Инфекция — нет</label></div>
+          <div class="cr on"><input type="checkbox" checked disabled><label>✅ Беременность — нет</label></div>
+          <div class="cr warn"><input type="checkbox" disabled><label>⚠️ НПВС — принимает. Отменить!</label></div>
+        </div>
+        <div class="al a-am" style="margin-top:9px;font-size:11px;">Отменить диклофенак за 3 дня до PRP!</div>
+        <button class="btn bp sm" style="width:100%;margin-top:7px;" onclick="toast('📱 Памятка отправлена Смирновой Е.А.')">📱 Отправить памятку</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRP -->
+
+<div class="page" id="p-prp">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;">PRP-терапия</div>
+    <button class="btn bp" id="btn-prp" onclick="openM('m-prp')">＋ Новый протокол</button>
+  </div>
+  <div class="g3" style="margin-bottom:13px;">
+    <div class="sc blue"><div class="sc-i">💉</div><div class="sc-v">24</div><div class="sc-l">Процедур / март</div></div>
+    <div class="sc mint"><div class="sc-i">📈</div><div class="sc-v">91%</div><div class="sc-l">Положит. динамика</div></div>
+    <div class="sc rose"><div class="sc-i">🔁</div><div class="sc-v">3.2</div><div class="sc-l">Ср. инъекций / курс</div></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Активные курсы PRP</span></div>
+    <table><thead><tr><th>Пациент</th><th>Диагноз</th><th>Зона</th><th>Курс</th><th>Тромбоциты</th><th>Следующая</th><th>Статус</th></tr></thead><tbody>
+      <tr><td><b>Козлов В.Н.</b></td><td>M16.1 Коксартроз 3 ст.</td><td>ТБС правый</td><td><div style="display:flex;align-items:center;gap:6px;"><div class="sb2"><div class="ss on"></div><div class="ss on"></div><div class="ss"></div></div>2/3</div></td><td>1020×10⁹/л</td><td style="color:var(--blue);font-weight:600;">Сегодня</td><td><span class="b b-am">В процессе</span></td></tr>
+      <tr><td><b>Смирнова Е.А.</b></td><td>M17.1 Гонартроз 2 ст.</td><td>Колено правое</td><td><div style="display:flex;align-items:center;gap:6px;"><div class="sb2"><div class="ss on"></div><div class="ss"></div><div class="ss"></div></div>1/3</div></td><td>980×10⁹/л</td><td>20.03.2026</td><td><span class="b b-bl">Начат</span></td></tr>
+      <tr><td><b>Новиков С.П.</b></td><td>M77.0 Тендинопатия ВМП</td><td>Плечо левое</td><td><div style="display:flex;align-items:center;gap:6px;"><div class="sb2"><div class="ss on"></div><div class="ss on"></div><div class="ss on"></div></div>3/3</div></td><td>870×10⁹/л</td><td>—</td><td><span class="b b-mi">Завершён</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- UZI -->
+
+<div class="page" id="p-uzi">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;">УЗИ-диагностика</div>
+    <button class="btn bp" onclick="toast('Создан новый протокол УЗИ')">＋ Новый протокол</button>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="ch"><span class="ct">Протокол УЗИ — Коленный сустав</span></div>
+      <div class="fr"><div class="fg"><label class="fl">Пациент</label><input class="fc" value="Орлова Н.С."></div><div class="fg"><label class="fl">Сторона</label><select class="fc"><option>Правая</option><option>Левая</option></select></div></div>
+      <div class="sct">Суставная щель</div>
+      <div class="fr3"><div class="fg"><label class="fl">Медиально (мм)</label><input class="fc" type="number" value="3.2"></div><div class="fg"><label class="fl">Латерально (мм)</label><input class="fc" type="number" value="4.1"></div><div class="fg"><label class="fl">Сужение</label><select class="fc"><option>Умеренное</option><option>Значительное</option></select></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Хрящ (мм)</label><input class="fc" type="number" value="1.8"></div><div class="fg"><label class="fl">Синовия (мм)</label><input class="fc" type="number" value="3.4"></div></div>
+      <div class="fr"><div class="fg"><label class="fl">Выпот (мл)</label><input class="fc" type="number" value="4"></div><div class="fg"><label class="fl">Эхогенность</label><select class="fc"><option>Гипоэхогенный</option><option>Анэхогенный</option></select></div></div>
+      <div class="dicom" style="margin-bottom:10px;"><p>📁 Загрузить DICOM / изображение</p></div>
+      <div class="fg"><label class="fl">Заключение</label><textarea class="fc" id="uzi-c" rows="3">Эхо-признаки гонартроза 2 ст. справа. Синовит умеренный. Хондромаляция 1.8 мм.</textarea></div>
+      <div style="display:flex;gap:7px;"><button class="btn bp sm" onclick="toast('✅ Протокол УЗИ сохранён')">💾 Сохранить</button><button class="btn bg sm" onclick="aiUZI()">🤖 AI-заключение</button></div>
+    </div>
+    <div class="aip">
+      <div class="aih"><div class="aidot"></div><div class="aitl">AI УЗД-ассистент</div></div>
+      <div class="aim" id="m-uzi"><div class="am sys"><div class="amr">🔬 УЗИ</div>Введите параметры и нажмите «AI-заключение» — сформирую протокол.</div></div>
+      <div class="aif"><input class="aii" id="i-uzi" placeholder="Параметры или вопрос..." onkeydown="if(event.key==='Enter')aiSend('uzi')"><button class="ais" onclick="aiSend('uzi')">→</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- POD -->
+
+<div class="page" id="p-pod">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;">Подология</div>
+    <button class="btn bp" onclick="toast('Создан осмотр')">＋ Новый осмотр</button>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">Протокол подологического осмотра</span></div>
+      <div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Новикова А.В.</option><option>Смирнова Е.А.</option></select></div>
+      <div class="sct">Состояние кожи</div>
+      <div class="cl">
+        <div class="cr on"><input type="checkbox" checked><label>Гиперкератоз (пятки)</label></div>
+        <div class="cr on"><input type="checkbox" checked><label>Трещины — правая пятка</label></div>
+        <div class="cr"><input type="checkbox"><label>Мозоли / натоптыши</label></div>
+        <div class="cr"><input type="checkbox"><label>Грибковое поражение</label></div>
+      </div>
+      <div class="sct" style="margin-top:10px;">Деформации</div>
+      <div class="fr"><div class="fg"><label class="fl">Hallux valgus</label><select class="fc"><option>Нет</option><option selected>I степень</option><option>II степень</option></select></div><div class="fg"><label class="fl">Плоскостопие</label><select class="fc"><option>Нет</option><option selected>II продольное</option></select></div></div>
+      <div class="sct">Манипуляции</div>
+      <div class="cl">
+        <div class="cr on"><input type="checkbox" checked><label>✅ Аппаратная обработка гиперкератоза</label></div>
+        <div class="cr on"><input type="checkbox" checked><label>✅ Обработка трещин — антисептик</label></div>
+      </div>
+      <div style="margin-top:11px;"><button class="btn bp sm" onclick="toast('✅ Протокол подологии сохранён')">💾 Сохранить</button></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:11px;">
+        <div class="ch"><span class="ct">📸 Фото до / после</span></div>
+        <div class="photog">
+          <div class="photop"><span style="font-size:20px;">📷</span><div style="font-size:11px;color:var(--text3);">До</div></div>
+          <div class="photop"><span style="font-size:20px;">📷</span><div style="font-size:11px;color:var(--text3);">После</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ct">Следующий визит</div>
+        <div class="fr"><div class="fg"><label class="fl">Через (дней)</label><input class="fc" type="number" value="30"></div><div class="fg"><label class="fl">Процедура</label><select class="fc"><option>Контрольный</option><option>Повторная обработка</option></select></div></div>
+        <button class="btn bg sm" style="width:100%;" onclick="toast('📱 Напоминание запланировано')">📱 Запланировать</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REHAB -->
+
+<div class="page" id="p-rehab">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;">Реабилитация</div>
+    <button class="btn bp" onclick="aiRehab()">🤖 AI-план реабилитации</button>
+  </div>
+  <div class="split">
+    <div class="card">
+      <div class="ch"><span class="ct">Индивидуальный план — Смирнова Е.А.</span><span class="b b-bl">Активный</span></div>
+      <div class="stage s1"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><div style="font-weight:700;font-size:13px;">Этап 1 — Ранний (1–2 нед.)</div><span class="b b-mi">Текущий</span></div><div style="font-size:12px;color:var(--text2);">Изометрия квадрицепса 15×3. Подъём прямой ноги 10×3. Криотерапия 15 мин 3×/день.</div></div>
+      <div class="stage s2"><div style="font-weight:700;font-size:13px;margin-bottom:5px;">Этап 2 — Восстановительный (3–8 нед.)</div><div style="font-size:12px;color:var(--text2);">Велотренажёр 20 мин/день. Укрепление мышц бедра. Бассейн.</div></div>
+      <div class="stage s3"><div style="font-weight:700;font-size:13px;margin-bottom:5px;">Этап 3 — Функциональный (2–4 мес.)</div><div style="font-size:12px;color:var(--text2);">Ходьба 30+ мин/день. Снижение веса на 5 кг.</div></div>
+      <div id="rehab-r"></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:11px;">
+        <div class="ct">Динамика ВАШ</div>
+        <div class="bc" style="margin-top:8px;">
+          <div class="br2"><div class="blab">До лечения</div><div class="btr"><div class="bfl" style="width:80%;background:linear-gradient(90deg,var(--red),#fb7185);"></div></div><div class="bvl">8/10</div></div>
+          <div class="br2"><div class="blab">PRP №1</div><div class="btr"><div class="bfl" style="width:60%;background:linear-gradient(90deg,var(--amber),#fbbf24);"></div></div><div class="bvl">6/10</div></div>
+          <div class="br2"><div class="blab">PRP №2 (план)</div><div class="btr"><div class="bfl" style="width:40%;background:linear-gradient(90deg,var(--blue),var(--lav));"></div></div><div class="bvl">4/10</div></div>
+          <div class="br2"><div class="blab">PRP №3 (цель)</div><div class="btr"><div class="bfl" style="width:20%;background:linear-gradient(90deg,var(--mint),#34d399);"></div></div><div class="bvl">2/10</div></div>
+        </div>
+      </div>
+      <div class="aip">
+        <div class="aih"><div class="aidot"></div><div class="aitl">AI Реабилитолог</div></div>
+        <div class="aim" id="m-rehab"><div class="am sys"><div class="amr">🏃</div>Нажмите «AI-план» — составлю программу реабилитации.</div></div>
+        <div class="aif"><input class="aii" id="i-rehab" placeholder="Вопрос о реабилитации..." onkeydown="if(event.key==='Enter')aiSend('rehab')"><button class="ais" onclick="aiSend('rehab')">→</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CRM -->
+
+<div class="page" id="p-crm">
+  <div style="margin-bottom:14px;font-family:var(--serif);font-size:20px;font-weight:600;">CRM — Коммуникации</div>
+  <div class="g3" style="margin-bottom:13px;">
+    <div class="sc blue"><div class="sc-i">📅</div><div class="sc-v">8</div><div class="sc-l">Записей / нед.</div></div>
+    <div class="sc mint"><div class="sc-i">✓</div><div class="sc-v">94%</div><div class="sc-l">Явка пациентов</div></div>
+    <div class="sc rose"><div class="sc-i">💬</div><div class="sc-v">3</div><div class="sc-l">Ожидают ответа</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">Входящие запросы</span><span class="b b-re">3 новых</span></div>
+      <div style="padding:12px;background:#f8f9ff;border-radius:10px;border-left:3px solid var(--amber);margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b>Захарова М.В.</b><span class="b b-am">Новый</span></div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:7px;">"Хочу записаться на PRP. Болит колено год. Цена?"</div>
+        <div style="display:flex;gap:5px;"><button class="btn bp xs" onclick="crmAI('zakh')">🤖 AI-ответ</button><button class="btn bg xs" onclick="openM('m-newvisit')">Записать</button></div>
+      </div>
+      <div style="padding:12px;background:#f8f9ff;border-radius:10px;border-left:3px solid var(--red);margin-bottom:8px;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:5px;"><b>Гришин А.К.</b><span class="b b-re">Срочно</span></div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:7px;">"Боль 4 дня после PRP. Нормально?"</div>
+        <div style="display:flex;gap:5px;"><button class="btn bd xs" onclick="crmAI('grish')">⚡ AI-ответ</button><button class="btn bg xs">☎ Позвонить</button></div>
+      </div>
+      <div id="crm-rz" style="display:none;padding:12px;background:var(--blue-l);border-radius:10px;border:1px solid rgba(74,108,247,.2);">
+        <div style="font-size:10px;font-weight:700;color:var(--blue2);margin-bottom:5px;">🤖 AI-ответ готов:</div>
+        <div id="crm-rt" style="font-size:12px;color:var(--text);line-height:1.65;"></div>
+        <div style="display:flex;gap:5px;margin-top:8px;"><button class="btn bp xs" onclick="toast('📱 Отправлено в WhatsApp')">📱 WhatsApp</button><button class="btn bg xs" onclick="document.getElementById('crm-rz').style.display='none'">✕</button></div>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:11px;">
+        <div class="ch"><span class="ct">Автонапоминания</span></div>
+        <div class="pc"><div class="pi" style="background:var(--blue-l);">📅</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Смирнова Е.А.</div><div style="font-size:11px;color:var(--text3);">PRP №1 — 20.03 10:00</div></div><span class="b b-mi">✓ Отправлено</span></div>
+        <div class="pc"><div class="pi" style="background:rgba(245,158,11,.1);">⏰</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Козлов В.Н.</div><div style="font-size:11px;color:var(--text3);">PRP №2 — Сегодня 10:30</div></div><button class="btn bg xs" onclick="toast('📱 Отправлено')">Напомнить</button></div>
+      </div>
+      <div class="card">
+        <div class="ct">Воронка пациентов</div>
+        <div class="bc" style="margin-top:8px;">
+          <div class="br2"><div class="blab">Первичные</div><div class="btr"><div class="bfl" style="width:100%;background:linear-gradient(90deg,var(--blue),var(--lav));"></div></div><div class="bvl">142</div></div>
+          <div class="br2"><div class="blab">Повторные</div><div class="btr"><div class="bfl" style="width:68%;background:linear-gradient(90deg,var(--mint),#34d399);"></div></div><div class="bvl">97</div></div>
+          <div class="br2"><div class="blab">Постоянные</div><div class="btr"><div class="bfl" style="width:38%;background:linear-gradient(90deg,var(--rose),var(--rose2));"></div></div><div class="bvl">54</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ШАБЛОНЫ ПРОТОКОЛОВ -->
+
+<div class="page" id="p-tpl">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><div style="font-family:var(--serif);font-size:20px;font-weight:600;">Шаблоны протоколов</div><div style="font-size:12px;color:var(--text3);">Готовые шаблоны + AI-заполнение</div></div>
+    <button class="btn bp" id="btn-tpl" onclick="toast('Создание нового шаблона')">＋ Новый шаблон</button>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ct" style="margin-bottom:11px;">Выберите шаблон</div>
+      <div class="tplcard sel" onclick="loadTpl(this,'ortho')"><div class="tplh"><div class="tpli" style="background:var(--blue-l);">🩺</div><div><div class="tpln">Первичный осмотр ортопеда</div><div class="tpld">Полный протокол первичного приёма</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'prp')"><div class="tplh"><div class="tpli" style="background:rgba(52,211,153,.12);">💉</div><div><div class="tpln">Протокол PRP-терапии</div><div class="tpld">Забор крови, центрифугирование, введение</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'uzi_knee')"><div class="tplh"><div class="tpli" style="background:var(--rose-l);">🔬</div><div><div class="tpln">УЗИ коленного сустава</div><div class="tpld">Щель, хрящ, синовия, выпот, мениски</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'uzi_shoulder')"><div class="tplh"><div class="tpli" style="background:var(--rose-l);">🔬</div><div><div class="tpln">УЗИ плечевого сустава</div><div class="tpld">Ротаторная манжета, AC-сустав, бурса</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'uzi_hip')"><div class="tplh"><div class="tpli" style="background:var(--rose-l);">🔬</div><div><div class="tpln">УЗИ тазобедренного сустава</div><div class="tpld">Хрящ, выпот, периартикулярные ткани</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'pod')"><div class="tplh"><div class="tpli" style="background:rgba(245,158,11,.1);">🦶</div><div><div class="tpln">Подологический осмотр</div><div class="tpld">Кожа, ногти, деформации, манипуляции</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'rehab')"><div class="tplh"><div class="tpli" style="background:rgba(139,92,246,.1);">🏃</div><div><div class="tpln">Индивидуальный план реабилитации</div><div class="tpld">3 этапа, упражнения, ограничения</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'epicrisis')"><div class="tplh"><div class="tpli" style="background:rgba(56,189,248,.1);">📋</div><div><div class="tpln">Выписной эпикриз</div><div class="tpld">Итог лечения, рекомендации, наблюдение</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'consent')"><div class="tplh"><div class="tpli" style="background:rgba(244,63,94,.08);">✍️</div><div><div class="tpln">Информированное согласие (PRP)</div><div class="tpld">Правовой документ для пациента</div></div></div></div>
+      <div class="tplcard" onclick="loadTpl(this,'memo')"><div class="tplh"><div class="tpli" style="background:rgba(52,211,153,.12);">📱</div><div><div class="tpln">Памятка: подготовка к PRP</div><div class="tpld">Рассылка пациентам в WhatsApp</div></div></div></div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:11px;">
+        <div class="ch">
+          <div><div class="ct" id="tpl-title">Первичный осмотр ортопеда</div><div style="font-size:11px;color:var(--text3);" id="tpl-desc">Полный протокол первичного приёма</div></div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn bg sm" onclick="copyTpl()">📋 Копировать</button>
+            <button class="btn bp sm" onclick="aiTplFill()">🤖 AI-заполнить</button>
+          </div>
+        </div>
+        <div id="tpl-body" style="background:#f8f9ff;border-radius:10px;padding:13px;font-size:11px;line-height:1.85;
+          max-height:400px;overflow-y:auto;white-space:pre-wrap;font-family:var(--mono);color:var(--text2);
+          border:1px solid var(--border);"></div>
+      </div>
+      <div class="aip">
+        <div class="aih"><div class="aidot"></div><div class="aitl">AI — Шаблоны</div></div>
+        <div class="aim" id="m-tpl"><div class="am sys"><div class="amr">📝 Помощник</div>Выберите шаблон слева и нажмите «AI-заполнить» — сформирую готовый протокол для пациента.</div></div>
+        <div class="aif"><input class="aii" id="i-tpl" placeholder="Вопрос о шаблоне..." onkeydown="if(event.key==='Enter')aiSend('tpl')"><button class="ais" onclick="aiSend('tpl')">→</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DOCS -->
+
+<div class="page" id="p-docs">
+  <div style="margin-bottom:14px;font-family:var(--serif);font-size:20px;font-weight:600;">AI-генератор документов</div>
+  <div class="g2">
+    <div class="card">
+      <div class="fg"><label class="fl">Тип документа</label>
+        <select class="fc" id="doc-type">
+          <option>Протокол первичного осмотра ортопеда</option>
+          <option>Протокол PRP-терапии</option>
+          <option>Протокол УЗИ суставов</option>
+          <option>Выписной эпикриз</option>
+          <option>Памятка: подготовка к PRP</option>
+          <option>Индивидуальный план реабилитации</option>
+          <option>Информированное согласие на PRP</option>
+          <option>Направление к специалисту</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Смирнова Е.А.</option><option>Козлов В.Н.</option><option>Петров А.И.</option></select></div>
+      <div class="fg"><label class="fl">Дополнения для AI</label><textarea class="fc" id="doc-extra" rows="2" placeholder="Особые инструкции..."></textarea></div>
+      <button class="btn bp" onclick="genDoc()">🤖 Сгенерировать документ</button>
+      <div id="doc-out" style="display:none;margin-top:12px;">
+        <div class="al a-mi">✅ Документ сформирован AI</div>
+        <div id="doc-txt" style="background:#f8f9ff;border-radius:10px;padding:12px;font-size:11px;line-height:1.8;max-height:280px;overflow-y:auto;white-space:pre-wrap;font-family:var(--mono);color:var(--text2);border:1px solid var(--border);margin-top:7px;"></div>
+        <div style="display:flex;gap:7px;margin-top:8px;"><button class="btn bp sm" onclick="toast('📥 PDF сохранён')">📥 PDF</button><button class="btn bg sm" onclick="toast('📱 Отправлено')">📱 Отправить</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ct" style="margin-bottom:11px;">Скрипты администратора</div>
+      <div class="pc"><div class="pi" style="background:var(--blue-l);">📞</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Первичный звонок</div><div style="font-size:11px;color:var(--text3);">Запись нового пациента</div></div><button class="btn bg xs" onclick="openM('m-s1')">Открыть</button></div>
+      <div class="pc"><div class="pi" style="background:var(--rose-l);">💬</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Вопрос о PRP</div><div style="font-size:11px;color:var(--text3);">Объяснение метода</div></div><button class="btn bg xs" onclick="openM('m-s2')">Открыть</button></div>
+      <div class="pc"><div class="pi" style="background:rgba(245,158,11,.1);">💰</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Возражение «Дорого»</div><div style="font-size:11px;color:var(--text3);">Обработка ценового возражения</div></div><button class="btn bg xs" onclick="openM('m-s3')">Открыть</button></div>
+      <div class="pc"><div class="pi" style="background:rgba(52,211,153,.1);">📱</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Памятка перед PRP</div><div style="font-size:11px;color:var(--text3);">WhatsApp-рассылка</div></div><button class="btn bg xs" onclick="toast('📱 Памятка отправлена')">Отправить</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+
+<div class="page" id="p-analytics">
+  <div style="margin-bottom:14px;font-family:var(--serif);font-size:20px;font-weight:600;">Аналитика клиники</div>
+  <div class="g4" style="margin-bottom:13px;">
+    <div class="sc blue"><div class="sc-i">💰</div><div class="sc-v">₽287к</div><div class="sc-l">Выручка / март</div><div class="sc-s">↑ +12%</div></div>
+    <div class="sc rose"><div class="sc-i">👥</div><div class="sc-v">142</div><div class="sc-l">Пациентов</div><div class="sc-s">↑ +8</div></div>
+    <div class="sc mint"><div class="sc-i">🔄</div><div class="sc-v">68%</div><div class="sc-l">Повторных</div><div class="sc-s">↑ +3%</div></div>
+    <div class="sc purple"><div class="sc-i">⭐</div><div class="sc-v">4.9</div><div class="sc-l">NPS</div><div class="sc-s">из 5.0</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="ch"><span class="ct">KPI врача — Иванов П.С.</span></div>
+      <div class="bc">
+        <div class="br2"><div class="blab">Загрузка</div><div class="btr"><div class="bfl" style="width:87%;background:linear-gradient(90deg,var(--blue),var(--lav));"></div></div><div class="bvl">87%</div></div>
+        <div class="br2"><div class="blab">NPS врача</div><div class="btr"><div class="bfl" style="width:96%;background:linear-gradient(90deg,var(--mint),#34d399);"></div></div><div class="bvl">4.8/5</div></div>
+        <div class="br2"><div class="blab">Конверсия</div><div class="btr"><div class="bfl" style="width:82%;background:linear-gradient(90deg,var(--rose),var(--rose2));"></div></div><div class="bvl">82%</div></div>
+        <div class="br2"><div class="blab">Повторные</div><div class="btr"><div class="bfl" style="width:68%;background:linear-gradient(90deg,var(--amber),#fbbf24);"></div></div><div class="bvl">68%</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Топ диагнозов МКБ-10</span></div>
+      <div class="bc">
+        <div class="br2"><div class="blab">M17 Гонартроз</div><div class="btr"><div class="bfl" style="width:80%;background:linear-gradient(90deg,var(--blue),var(--lav));"></div></div><div class="bvl">38 пац.</div></div>
+        <div class="br2"><div class="blab">M16 Коксартроз</div><div class="btr"><div class="bfl" style="width:55%;background:linear-gradient(90deg,var(--sky),#38bdf8);"></div></div><div class="bvl">26 пац.</div></div>
+        <div class="br2"><div class="blab">M75 Плечо</div><div class="btr"><div class="bfl" style="width:38%;background:linear-gradient(90deg,var(--mint),#34d399);"></div></div><div class="bvl">18 пац.</div></div>
+        <div class="br2"><div class="blab">M77 Тендин.</div><div class="btr"><div class="bfl" style="width:22%;background:linear-gradient(90deg,var(--rose),var(--rose2));"></div></div><div class="bvl">10 пац.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK -->
+
+<div class="page" id="p-stock">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div style="font-family:var(--serif);font-size:20px;font-weight:600;">Склад</div>
+    <button class="btn bp" id="btn-stock" onclick="openM('m-stock')">＋ Приход</button>
+  </div>
+  <div class="card">
+    <table><thead><tr><th>Наименование</th><th>Партия</th><th>Срок годности</th><th>Остаток</th><th>Статус</th></tr></thead><tbody>
+      <tr><td><b>Пробирки PRP Regen Lab</b></td><td>RL-2025-0847</td><td>12.2026</td><td>24 шт.</td><td><span class="b b-mi">✓ В наличии</span></td></tr>
+      <tr><td><b>Иглы 21G</b></td><td>—</td><td>06.2027</td><td>48 шт.</td><td><span class="b b-mi">✓ В наличии</span></td></tr>
+      <tr><td><b>Хлоргексидин 0.05%</b></td><td>—</td><td>08.2026</td><td>3 фл.</td><td><span class="b b-am">⚠ Заканчивается</span></td></tr>
+      <tr><td><b>Перчатки стерильные №7</b></td><td>—</td><td>01.2027</td><td>2 уп.</td><td><span class="b b-re">❗ Срочно заказать</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+<!-- SCHEDULE -->
+
+<div class="page" id="p-sched">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><div style="font-family:var(--serif);font-size:20px;font-weight:600;">Расписание</div><div style="font-size:12px;color:var(--text3);">9–13 марта 2026</div></div>
+    <div style="display:flex;gap:7px;"><button class="btn bg">← Пред.</button><button class="btn bp" onclick="openM('m-newvisit')">＋ Запись</button><button class="btn bg">След. →</button></div>
+  </div>
+  <div class="card">
+    <div class="sg">
+      <div class="sh" style="background:transparent;"></div>
+      <div class="sh">Пн 09.03</div><div class="sh">Вт 10.03</div><div class="sh">Ср 11.03</div><div class="sh">Чт 12.03</div><div class="sh">Пт 13.03</div>
+      <div class="stm">09:00</div>
+      <div class="scc"><div class="ac blue" onclick="go('emr')"><div class="acn">Смирнова Е.А.</div><div class="act">Первичный · Колено</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac mint"><div class="acn">Фёдоров К.И.</div><div class="act">PRP №1</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac rose"><div class="acn">Лебедева О.В.</div><div class="act">УЗИ плечо</div></div></div>
+      <div class="stm">10:30</div>
+      <div class="scc"><div class="ac mint" onclick="go('prp')"><div class="acn">Козлов В.Н.</div><div class="act">PRP №2 · ТБС</div></div></div>
+      <div class="scc"><div class="ac amber"><div class="acn">Новый пациент</div><div class="act">Консультация</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac blue"><div class="acn">Игнатьев Р.С.</div><div class="act">Контроль</div></div></div>
+      <div class="scc"></div>
+      <div class="stm">12:00</div>
+      <div class="scc"><div class="ac amber"><div class="acn">Петров А.И.</div><div class="act">Контрольный</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac mint"><div class="acn">Власова Е.М.</div><div class="act">PRP №3</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac blue"><div class="acn">Громов Д.А.</div><div class="act">Первичный</div></div></div>
+      <div class="stm">14:00</div>
+      <div class="scc"><div class="ac rose" onclick="go('uzi')"><div class="acn">Орлова Н.С.</div><div class="act">УЗИ колено</div></div></div>
+      <div class="scc"><div class="ac mint"><div class="acn">Захаров В.Л.</div><div class="act">PRP №1</div></div></div>
+      <div class="scc"></div>
+      <div class="scc"><div class="ac amber" onclick="go('pod')"><div class="acn">Морозов А.П.</div><div class="act">Подология</div></div></div>
+      <div class="scc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS -->
+
+<div class="page" id="p-users">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div><div style="font-family:var(--serif);font-size:20px;font-weight:600;">Управление пользователями</div><div style="font-size:12px;color:var(--text3);">Только руководитель</div></div>
+    <button class="btn bp" onclick="openM('m-newuser')">＋ Добавить</button>
+  </div>
+  <div class="al a-pu" style="margin-bottom:13px;">🔐 Раздел доступен только Руководителю. Полный контроль над учётными записями и правами доступа.</div>
+  <div class="card" style="margin-bottom:13px;">
+    <div class="ct" style="margin-bottom:12px;">Учётные записи системы</div>
+    <div class="urow">
+      <div class="uava" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;">КД</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Куликова Диана Игоревна</div><div style="font-size:11px;color:var(--text3);">director · director@alternativa.ru</div></div>
+      <span class="b b-pu">👑 Руководитель</span><span class="b b-mi">● Онлайн</span>
+      <button class="btn bg xs" onclick="openM('m-edituser')">Изменить</button>
+    </div>
+    <div class="urow">
+      <div class="uava" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--lav));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;">ИП</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Иванов Павел Сергеевич</div><div style="font-size:11px;color:var(--text3);">doctor · Ортопед-травматолог</div></div>
+      <span class="b b-bl">🩺 Врач</span><span class="b b-mi">● Онлайн</span>
+      <button class="btn bg xs" onclick="openM('m-edituser')">Изменить</button>
+    </div>
+    <div class="urow">
+      <div class="uava" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--rose),var(--rose2));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;">МА</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Морозова Анастасия Владимировна</div><div style="font-size:11px;color:var(--text3);">admin · Регистратура</div></div>
+      <span class="b b-ro">📋 Администратор</span><span class="b b-gr">● Офлайн</span>
+      <button class="btn bg xs" onclick="openM('m-edituser')">Изменить</button>
+    </div>
+    <div class="urow">
+      <div class="uava" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--sky),#38bdf8);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;">ВК</div>
+      <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Васильев Константин Романович</div><div style="font-size:11px;color:var(--text3);">doctor2 · Врач УЗД</div></div>
+      <span class="b b-bl">🔬 Врач УЗД</span><span class="b b-gr">● Офлайн</span>
+      <button class="btn bg xs" onclick="openM('m-edituser')">Изменить</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct" style="margin-bottom:12px;">Матрица прав доступа</div>
+    <table><thead><tr><th>Модуль</th><th>👑 Руководитель</th><th>🩺 Врач</th><th>📋 Администратор</th></tr></thead><tbody>
+      <tr><td>Дашборд</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-mi">Полный</span></td><td><span class="b b-am">Частичный</span></td></tr>
+      <tr><td>База пациентов</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-mi">Полный</span></td><td><span class="b b-bl">Запись + просмотр</span></td></tr>
+      <tr><td>ЭМК / Протоколы</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-mi">Полный</span></td><td><span class="b b-re">Нет доступа</span></td></tr>
+      <tr><td>PRP / УЗИ / Pod</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-mi">Полный</span></td><td><span class="b b-re">Нет доступа</span></td></tr>
+      <tr><td>CRM / Расписание</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-am">Частичный</span></td><td><span class="b b-mi">Полный</span></td></tr>
+      <tr><td>Шаблоны протоколов</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-mi">Полный</span></td><td><span class="b b-re">Нет доступа</span></td></tr>
+      <tr><td>Аналитика / KPI</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-re">Нет доступа</span></td><td><span class="b b-re">Нет доступа</span></td></tr>
+      <tr><td>Склад</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-am">Просмотр</span></td><td><span class="b b-am">Приход</span></td></tr>
+      <tr><td>Пользователи</td><td><span class="b b-mi">Полный</span></td><td><span class="b b-re">Нет доступа</span></td><td><span class="b b-re">Нет доступа</span></td></tr>
+    </tbody></table>
+  </div>
+</div>
+
+```
+</div><!-- /cnt -->
+```
+
+  </div><!-- /ai -->
+</div><!-- /app -->
+
+<!-- MODALS -->
+
+<div class="ov" id="m-newvisit"><div class="modal">
+  <div class="mh"><div class="mt2">Новый приём</div><div class="mx" onclick="closeM('m-newvisit')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Смирнова Е.А.</option><option>Козлов В.Н.</option><option>+ Новый пациент</option></select></div><div class="fg"><label class="fl">Врач</label><select class="fc"><option>Иванов П.С. (ортопед)</option><option>Васильев К.Р. (УЗД)</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Дата</label><input class="fc" type="date" value="2026-03-09"></div><div class="fg"><label class="fl">Время</label><select class="fc"><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>14:00</option></select></div></div>
+  <div class="fg"><label class="fl">Тип визита</label><select class="fc"><option>Первичный осмотр</option><option>Повторный</option><option>PRP-инъекция</option><option>УЗИ</option><option>Подология</option></select></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newvisit')">Отмена</button><button class="btn bp" onclick="closeM('m-newvisit');toast('✅ Запись создана')">Записать</button></div>
+</div></div>
+
+<div class="ov" id="m-newpt"><div class="modal">
+  <div class="mh"><div class="mt2">Новый пациент</div><div class="mx" onclick="closeM('m-newpt')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Фамилия</label><input class="fc" placeholder="Иванова"></div><div class="fg"><label class="fl">Имя</label><input class="fc" placeholder="Мария"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Отчество</label><input class="fc" placeholder="Петровна"></div><div class="fg"><label class="fl">Дата рождения</label><input class="fc" type="date"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Телефон</label><input class="fc" placeholder="+7 900 000-00-00"></div><div class="fg"><label class="fl">Пол</label><select class="fc"><option>Женский</option><option>Мужской</option></select></div></div>
+  <div class="fg"><label class="fl">Источник</label><select class="fc"><option>Рекомендация</option><option>Яндекс</option><option>2GIS</option><option>Instagram</option><option>Telegram</option></select></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newpt')">Отмена</button><button class="btn bp" onclick="closeM('m-newpt');toast('✅ Пациент добавлен')">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="m-prp"><div class="modal">
+  <div class="mh"><div class="mt2">Протокол PRP-терапии</div><div class="mx" onclick="closeM('m-prp')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Смирнова Е.А.</option><option>Козлов В.Н.</option></select></div><div class="fg"><label class="fl">Инъекция №</label><select class="fc"><option>1 из 3</option><option>2 из 3</option><option>3 из 3</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Кровь (мл)</label><input class="fc" type="number" value="27"></div><div class="fg"><label class="fl">PRP (мл)</label><input class="fc" type="number" value="4"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Обороты (об/мин)</label><input class="fc" value="3200"></div><div class="fg"><label class="fl">Время (мин)</label><input class="fc" value="10"></div></div>
+  <div class="fg"><label class="fl">Зона введения</label><select class="fc"><option>Коленный (правый)</option><option>Коленный (левый)</option><option>ТБС правый</option><option>Плечевой</option></select></div>
+  <div class="fr"><div class="fg"><label class="fl">Контроль</label><select class="fc"><option>УЗИ-навигация</option><option>Клинически</option></select></div><div class="fg"><label class="fl">Анестезия</label><select class="fc"><option>Без анестезии</option><option>Местная</option></select></div></div>
+  <div class="fg"><label class="fl">Переносимость</label><select class="fc"><option>Хорошая</option><option>Удовлетворительная</option></select></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-prp')">Отмена</button><button class="btn bm" onclick="closeM('m-prp');toast('✅ Протокол PRP сохранён')">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="m-notif"><div class="modal">
+  <div class="mh"><div class="mt2">Уведомления</div><div class="mx" onclick="closeM('m-notif')">✕</div></div>
+  <div class="al a-re">🚨 Гришин А.К. — боль 4 дня после PRP!</div>
+  <div class="al a-am">⚠️ Козлов В.Н. — варфарин. Уточнить до процедуры.</div>
+  <div class="al a-bl">📅 Смирнова Е.А. — PRP №1 на 20.03.</div>
+  <div class="al a-mi">✅ Новиков С.П. — курс завершён успешно.</div>
+  <div style="text-align:right;"><button class="btn bg" onclick="closeM('m-notif')">Закрыть</button></div>
+</div></div>
+
+<div class="ov" id="m-doc"><div class="modal">
+  <div class="mh"><div class="mt2">Документы пациента</div><div class="mx" onclick="closeM('m-doc')">✕</div></div>
+  <div class="pc"><div class="pi" style="background:var(--blue-l);">📄</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Протокол осмотра</div><div style="font-size:11px;color:var(--text3);">09.03.2026</div></div><button class="btn bg xs" onclick="toast('📥 Скачивание...')">Скачать</button></div>
+  <div class="pc"><div class="pi" style="background:var(--rose-l);">📋</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Информир. согласие PRP</div><div style="font-size:11px;color:var(--text3);">Подписано</div></div><button class="btn bg xs" onclick="toast('📥 Скачивание...')">Скачать</button></div>
+  <div class="pc"><div class="pi" style="background:rgba(52,211,153,.1);">📱</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Памятка: PRP</div><div style="font-size:11px;color:var(--text3);">WhatsApp</div></div><button class="btn bg xs" onclick="toast('📱 Переотправлено')">Переслать</button></div>
+  <div style="text-align:right;margin-top:10px;"><button class="btn bp" onclick="closeM('m-doc');go('docs')">Создать новый →</button></div>
+</div></div>
+
+<div class="ov" id="m-s1"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Первичный звонок</div><div class="mx" onclick="closeM('m-s1')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.8;"><b>Пациент:</b> "Хочу записаться к ортопеду."<br><br><b>Администратор:</b> "Здравствуйте! Рады вам помочь. Подскажите — вас беспокоит конкретный сустав? Вы были у нас раньше?<br><br>[Первичный]: Отлично, запишем на первичный осмотр. У нас есть время [варианты]. Что удобно?"</div><div style="text-align:right;margin-top:11px;"><button class="btn bg" onclick="closeM('m-s1')">Закрыть</button></div></div></div>
+<div class="ov" id="m-s2"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Вопрос о PRP</div><div class="mx" onclick="closeM('m-s2')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.8;"><b>Пациент:</b> "Что такое PRP?"<br><br><b>Администратор:</b> "PRP — лечение собственной плазмой крови прямо в сустав. Никакой химии — только ваши факторы роста. Болезненность минимальная, при необходимости местная анестезия.<br><br>Запишитесь на консультацию — врач скажет, подходит ли вам этот метод."</div><div style="text-align:right;margin-top:11px;"><button class="btn bg" onclick="closeM('m-s2')">Закрыть</button></div></div></div>
+<div class="ov" id="m-s3"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Возражение «Дорого»</div><div class="mx" onclick="closeM('m-s3')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.8;"><b>Пациент:</b> "В другой клинике дешевле."<br><br><b>Администратор:</b> "Понимаю. В нашу стоимость входит:<br>— Врач-ортопед с опытом 10+ лет<br>— Введение под УЗИ-контролем<br>— Наблюдение весь курс<br>— Сертифицированные материалы<br><br>Доступна рассрочка на курс лечения."</div><div style="text-align:right;margin-top:11px;"><button class="btn bg" onclick="closeM('m-s3')">Закрыть</button></div></div></div>
+
+<div class="ov" id="m-newuser"><div class="modal">
+  <div class="mh"><div class="mt2">Новый пользователь</div><div class="mx" onclick="closeM('m-newuser')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">ФИО</label><input class="fc" placeholder="Иванова Мария Петровна"></div><div class="fg"><label class="fl">Роль</label><select class="fc"><option>Врач</option><option>Администратор</option><option>Руководитель</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Логин</label><input class="fc" placeholder="doctor2"></div><div class="fg"><label class="fl">Пароль</label><input class="fc" type="password" placeholder="••••••••"></div></div>
+  <div class="fg"><label class="fl">Email</label><input class="fc" type="email" placeholder="user@alternativa.ru"></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newuser')">Отмена</button><button class="btn bp" onclick="closeM('m-newuser');toast('✅ Пользователь создан')">Создать</button></div>
+</div></div>
+
+<div class="ov" id="m-edituser"><div class="modal">
+  <div class="mh"><div class="mt2">Редактировать пользователя</div><div class="mx" onclick="closeM('m-edituser')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Роль</label><select class="fc"><option>Врач</option><option>Администратор</option><option selected>Руководитель</option></select></div><div class="fg"><label class="fl">Статус</label><select class="fc"><option>Активен</option><option>Заблокирован</option></select></div></div>
+  <div class="fg"><label class="fl">Новый пароль</label><input class="fc" type="password" placeholder="Оставьте пустым, чтобы не менять"></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-edituser')">Отмена</button><button class="btn bp" onclick="closeM('m-edituser');toast('✅ Изменения сохранены')">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="m-stock"><div class="modal">
+  <div class="mh"><div class="mt2">Приход на склад</div><div class="mx" onclick="closeM('m-stock')">✕</div></div>
+  <div class="fg"><label class="fl">Наименование</label><input class="fc" placeholder="Пробирки Regen Lab"></div>
+  <div class="fr"><div class="fg"><label class="fl">Количество</label><input class="fc" type="number" placeholder="50"></div><div class="fg"><label class="fl">Партия</label><input class="fc" placeholder="RL-2025-XXXX"></div></div>
+  <div class="fg"><label class="fl">Срок годности</label><input class="fc" type="date"></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-stock')">Отмена</button><button class="btn bp" onclick="closeM('m-stock');toast('✅ Приход оформлен')">Оформить</button></div>
+</div></div>
+<script>
+const USERS={
+  director:{pass:'1234',role:'director',name:'Куликова Д.И.',label:'👑 Руководитель',initials:'КД',color:'linear-gradient(135deg,#8b5cf6,#a78bfa)'},
+  doctor:  {pass:'1234',role:'doctor',  name:'Иванов П.С.',  label:'🩺 Врач',         initials:'ИП',color:'linear-gradient(135deg,#4a6cf7,#748ffc)'},
+  admin:   {pass:'1234',role:'admin',   name:'Морозова А.В.',label:'📋 Администратор', initials:'МА',color:'linear-gradient(135deg,#f472b6,#ec4899)'}
+};
+const PERMS={
+  director:['dash','sched','patients','emr','rehab','prp','uzi','pod','crm','tpl','docs','analytics','stock','users'],
+  doctor:  ['dash','sched','patients','emr','rehab','prp','uzi','pod','crm','tpl','docs','stock'],
+  admin:   ['dash','sched','patients','crm','docs']
+};
+let CU=null, selRole='director';
+
+function selRole2(el,r){
+document.querySelectorAll(’.lrole’).forEach(b=>b.classList.remove(‘on’));
+el.classList.add(‘on’); selRole=r;
+const d={director:‘director’,doctor:‘doctor’,admin:‘admin’};
+document.getElementById(‘lu’).value=d[r];
+}
+// alias
+function selRole(el,r){selRole2(el,r);}
+
+function login(){
+const u=document.getElementById(‘lu’).value.trim();
+const p=document.getElementById(‘lp’).value;
+const ud=USERS[u];
+if(!ud||ud.pass!==p){document.getElementById(‘lerr’).style.display=‘block’;return;}
+document.getElementById(‘lerr’).style.display=‘none’;
+CU={…ud,login:u};
+launchApp();
+}
+function launchApp(){
+document.getElementById(‘login’).style.display=‘none’;
+const app=document.getElementById(‘app’);
+app.classList.add(‘vis’);
+// topbar badge
+const rb=document.getElementById(‘trb’);
+rb.textContent=CU.label;
+rb.className=‘trb ‘+(CU.role===‘director’?‘dir’:CU.role===‘doctor’?‘doc’:‘adm’);
+document.getElementById(‘tname’).textContent=CU.name;
+// sidebar avatar
+const av=document.getElementById(‘sava’);
+av.textContent=CU.initials; av.style.background=CU.color;
+document.getElementById(‘sname’).textContent=CU.name;
+document.getElementById(‘srole’).textContent=CU.label;
+applyPerms();
+go(‘dash’);
+}
+function applyPerms(){
+const allowed=PERMS[CU.role];
+document.querySelectorAll(’.ni[id^=“n-”]’).forEach(ni=>{
+const pg=ni.id.replace(‘n-’,’’);
+if(!allowed.includes(pg))ni.classList.add(‘lk’); else ni.classList.remove(‘lk’);
+});
+// Hide write buttons for admin
+if(CU.role===‘admin’){
+[‘btn-newpt’,‘btn-prp’,‘emr-ai-btn’,‘emr-save’,‘btn-tpl’].forEach(id=>{
+const el=document.getElementById(id); if(el)el.style.display=‘none’;
+});
+}
+}
+function logout(){
+CU=null;
+document.getElementById(‘app’).classList.remove(‘vis’);
+document.getElementById(‘login’).style.display=‘flex’;
+document.getElementById(‘lp’).value=’’;
+}
+
+function go(id){
+if(CU&&!PERMS[CU.role].includes(id)){showDenied(id);return;}
+document.querySelectorAll(’.page’).forEach(p=>p.classList.remove(‘on’));
+document.querySelectorAll(’.ni’).forEach(n=>n.classList.remove(‘on’));
+const pg=document.getElementById(‘p-’+id);
+if(pg)pg.classList.add(‘on’);
+const ni=document.getElementById(‘n-’+id);
+if(ni)ni.classList.add(‘on’);
+}
+function showDenied(id){
+document.querySelectorAll(’.page’).forEach(p=>p.classList.remove(‘on’));
+const names={analytics:‘Аналитика’,users:‘Пользователи’,emr:‘ЭМК / Протоколы’,
+prp:‘PRP-терапия’,uzi:‘УЗИ’,pod:‘Подология’,tpl:‘Шаблоны’,rehab:‘Реабилитация’};
+let pg=document.getElementById(‘p-’+id);
+if(!pg)return;
+pg.innerHTML=`<div class="aden"><div class="ai2">🔒</div><h3>Доступ ограничен</h3><p>Раздел «${names[id]||id}» недоступен для роли <b>${CU.label}</b>.<br>Обратитесь к руководителю клиники.</p></div>`;
+pg.classList.add(‘on’);
+}
+
+function swTab(el,tid){
+el.parentElement.querySelectorAll(’.tab’).forEach(t=>t.classList.remove(‘on’));
+el.classList.add(‘on’);
+[‘te-exam’,‘te-hist’,‘te-plan’,‘te-labs’].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display=‘none’;});
+const t=document.getElementById(tid);if(t)t.style.display=‘block’;
+}
+
+function openM(id){const m=document.getElementById(id);if(m)m.classList.add(‘open’);}
+function closeM(id){const m=document.getElementById(id);if(m)m.classList.remove(‘open’);}
+document.addEventListener(‘click’,e=>{if(e.target.classList.contains(‘ov’))e.target.classList.remove(‘open’);});
+
+function toast(msg){
+const t=document.createElement(‘div’);t.className=‘toast’;t.innerHTML=msg;
+document.body.appendChild(t);setTimeout(()=>t.remove(),3000);
+}
+
+const SYS=`Ты — медицинский AI-ассистент клиники АльтернативА (ортопедия, PRP, УЗД ОДА, подология, реабилитация). Правила: только русский язык, МКБ-10 и клинрекомендации РФ, структура протокола: Жалобы→Анамнез→Осмотр→Заключение→Рекомендации, не ставь диагнозы самостоятельно, всегда упоминай противопоказания.`;
+
+const convs={dash:[],emr:[],uzi:[],rehab:[],tpl:[]};
+
+async function claude(msgs,extra=’’){
+try{
+const r=await fetch(‘https://api.anthropic.com/v1/messages’,{
+method:‘POST’,headers:{‘Content-Type’:‘application/json’},
+body:JSON.stringify({model:‘claude-sonnet-4-20250514’,max_tokens:1200,
+system:SYS+(extra?’\n\n’+extra:’’),messages:msgs})
+});
+const d=await r.json();
+return d.content?.map(c=>c.text||’’).join(’’)||‘Нет ответа’;
+}catch{return ‘Ошибка подключения к AI.’;}
+}
+function addMsg(cid,role,txt){
+const c=document.getElementById(‘m-’+cid);if(!c)return;
+const d=document.createElement(‘div’);
+d.className=‘am ‘+(role===‘user’?‘usr’:‘bot’);
+d.innerHTML=`<div class="amr">${role==='user'?'👨‍⚕️ Врач':'🤖 AI'}</div>${txt.replace(/\n/g,'<br>')}`;
+c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addLD(cid){
+const c=document.getElementById(‘m-’+cid);if(!c)return;
+const d=document.createElement(‘div’);d.className=‘am bot’;d.id=‘ld-’+cid;
+d.innerHTML=’<div class="aild"><span></span><span></span><span></span></div>’;
+c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function rmLD(cid){const e=document.getElementById(‘ld-’+cid);if(e)e.remove();}
+
+async function aiSend(cid){
+const inp=document.getElementById(‘i-’+cid);
+const txt=inp.value.trim();if(!txt)return;
+inp.value=’’;
+convs[cid].push({role:‘user’,content:txt});
+addMsg(cid,‘user’,txt);addLD(cid);
+const r=await claude(convs[cid]);
+rmLD(cid);
+convs[cid].push({role:‘assistant’,content:r});
+addMsg(cid,‘bot’,r);
+}
+
+async function aiProto(){
+const prompt=‘Составь протокол первичного осмотра ортопеда для Смирновой Е.А., 54 г., Ж. Диагноз: M17.1 гонартроз правого коленного сустава, 2 стадия. ВАШ 6/10. Назначь курс PRP ×3 и ЛФК.’;
+addMsg(‘emr’,‘user’,‘AI: составь протокол осмотра’); addLD(‘emr’);
+convs.emr.push({role:‘user’,content:prompt});
+const r=await claude(convs.emr,‘Контекст: пациент Смирнова Е.А., M17.1, ВАШ 6/10’);
+rmLD(‘emr’); convs.emr.push({role:‘assistant’,content:r});
+addMsg(‘emr’,‘bot’,r);
+}
+
+async function aiUZI(){
+const params=`Коленный сустав правый. Щель медиально 3.2 мм, латерально 4.1 мм. Хрящ 1.8 мм. Синовия 3.4 мм. Выпот 4 мл гипоэхогенный.`;
+addMsg(‘uzi’,‘user’,‘AI: сформируй заключение’); addLD(‘uzi’);
+convs.uzi.push({role:‘user’,content:’Сформируй УЗИ-заключение: ’+params});
+const r=await claude(convs.uzi);
+rmLD(‘uzi’); convs.uzi.push({role:‘assistant’,content:r});
+addMsg(‘uzi’,‘bot’,r);
+document.getElementById(‘uzi-c’).value=r.substring(0,200);
+}
+
+async function aiRehab(){
+const prompt=‘Составь индивидуальный план реабилитации на 3 этапа для пациента с M17.1 гонартроз 2 ст., 54 г., Ж, после курса PRP ×3. ВАШ снижается с 8 до 4/10. ИМТ 26.4.’;
+addMsg(‘rehab’,‘user’,‘AI: составь план реабилитации’); addLD(‘rehab’);
+convs.rehab.push({role:‘user’,content:prompt});
+const r=await claude(convs.rehab);
+rmLD(‘rehab’); convs.rehab.push({role:‘assistant’,content:r});
+addMsg(‘rehab’,‘bot’,r);
+const rz=document.getElementById(‘rehab-r’);
+if(rz){rz.innerHTML=`<div class="al a-mi" style="margin-top:9px;">✅ AI-план сгенерирован ниже в чате</div>`;}
+}
+
+const TPL_DATA={
+ortho:{title:‘Первичный осмотр ортопеда’,desc:‘Полный протокол первичного приёма’,
+body:`ПРОТОКОЛ ПЕРВИЧНОГО ОСМОТРА ОРТОПЕДА
+
+Дата: ___________   ФИО: ___________   Д.р.: ___________   Возраст: ___   Пол: М/Ж
+
+ЖАЛОБЫ:
+Боль в области: ___________
+Характер боли: ноющая / острая / жгучая / стартовая
+Интенсивность (ВАШ 0-10): ___
+Усиливается при: ходьбе / нагрузке / в покое / ночью
+Утренняя скованность: есть / нет, длительность: ___ мин
+
+АНАМНЕЗ ЗАБОЛЕВАНИЯ:
+Давность жалоб: ___________
+Предшествующее: травма / переохлаждение / нагрузка / без причины
+Предыдущее лечение: ___________
+Эффект: ___________   Обследования: ___________
+
+АНАМНЕЗ ЖИЗНИ:
+Сопутствующие заболевания: ___________
+Аллергоанамнез: ___________
+Принимаемые препараты: ___________
+
+ОБЪЕКТИВНЫЙ ОСМОТР:
+Масса: ___ кг   Рост: ___ см   ИМТ: ___
+Ось конечности: не нарушена / вальгус / варус
+Деформация: нет / есть: ___________
+Отёк: нет / есть (степень: +/++/+++)
+Крепитация: нет / есть   Флюктуация: нет / есть
+Объём движений:
+Сгибание: ___ ° (норма: ___)
+Разгибание: ___ ° (норма: ___)
+Ограничение: нет / умеренное / значительное
+
+СПЕЦИАЛЬНЫЕ ТЕСТЫ:
+___________ : положительный / отрицательный
+___________ : положительный / отрицательный
+
+ДАННЫЕ ОБСЛЕДОВАНИЙ:
+Рентген / МРТ / КТ: ___________   УЗИ: ___________
+
+ЗАКЛЮЧЕНИЕ:
+Диагноз (МКБ-10): ___________
+Стадия / степень: ___________   Сторона: правая / левая / двусторонняя
+
+ПЛАН ЛЕЧЕНИЯ:
+☐ PRP-терапия: ___ инъекций, интервал ___ дней
+☐ УВТ: ___ сеансов
+☐ Физиотерапия: ___________
+☐ ЛФК / реабилитация: ___________
+☐ Контрольный осмотр через: ___________
+
+Подпись врача: ___________`},
+
+prp:{title:‘Протокол PRP-терапии’,desc:‘Забор крови, центрифугирование, введение’,
+body:`ПРОТОКОЛ ПРОВЕДЕНИЯ PRP-ТЕРАПИИ
+
+Дата: ___________   ФИО: ___________   Д.р.: ___________
+Лечащий врач: ___________
+
+ПОКАЗАНИЯ:
+Диагноз (МКБ-10): ___________
+Зона введения: ___________
+Номер инъекции в курсе: ___ из ___
+
+ПРОВЕРКА ПРОТИВОПОКАЗАНИЙ:
+☐ Онкологические заболевания — нет
+☐ Системные заболевания крови — нет
+☐ Активная инфекция в зоне введения — нет
+☐ Тромбоцитопения (тромбоциты <150 000) — нет
+☐ Антикоагулянтная терапия — нет / отменена за ___ дней
+☐ Аллергия на анестетики — нет
+☐ Беременность — нет
+
+ЗАБОР КРОВИ:
+Объём забранной крови: ___ мл   Пробирки: ___ шт.
+Центрифугирование: ___ об/мин, ___ мин
+Объём PRP: ___ мл
+Концентрация тромбоцитов: ___ × 10⁹/л
+Активация: с активатором (тромбин/CaCl₂) / без активатора
+
+ПРОЦЕДУРА:
+Положение пациента: лёжа / сидя
+Обработка кожи: хлоргексидин / йод / спирт
+Анестезия: без анестезии / местная (препарат: _________)
+Доступ: ___________   Игла: ___ G
+Контроль: под УЗИ-навигацией / клинически
+Введено PRP: ___ мл   Техника: болюсное / веерное
+
+ПЕРЕНОСИМОСТЬ: Хорошая / Удовлетворительная
+Побочных реакций: нет / есть: ___________
+
+РЕКОМЕНДАЦИИ ПОСЛЕ ПРОЦЕДУРЫ:
+— Ограничить нагрузку на зону введения: ___ дней
+— Исключить НПВС: ___ дней
+— Исключить тепловые процедуры: 48 часов
+— Возможна реакционная боль 24-72 часа — норма
+— Следующая инъекция через: ___ дней
+
+Следующий визит: ___________
+Подпись врача: ___________   Подпись пациента: ___________`},
+
+uzi_knee:{title:‘УЗИ коленного сустава’,desc:‘Щель, хрящ, синовия, выпот, мениски’,
+body:`ПРОТОКОЛ УЛЬТРАЗВУКОВОГО ИССЛЕДОВАНИЯ — КОЛЕННЫЙ СУСТАВ
+
+Дата: ___________   ФИО: ___________
+Аппарат: ___________   Датчик: ___ МГц
+Сторона: правая / левая / двусторонняя
+
+СУСТАВНАЯ ЩЕЛЬ:
+— Ширина медиально: ___ мм (норма ≥4 мм)
+— Ширина латерально: ___ мм
+— В норме / сужена умеренно / значительно сужена
+
+СУСТАВНОЙ ХРЯЩ:
+— Толщина: ___ мм (норма 2-4 мм)
+— Эхогенность: нормальная / снижена
+— Контур: ровный / неровный   Структура: однородная / неоднородная
+
+СИНОВИАЛЬНАЯ ОБОЛОЧКА:
+— Толщина: ___ мм (норма до 2 мм)
+— Не утолщена / утолщена умеренно / значительно
+— Васкуляризация ЦДК: нет / единичные / выражена
+
+ВЫПОТ В ПОЛОСТИ СУСТАВА:
+— Не определяется / определяется, объём: ___ мл
+— Эхогенность: анэхогенный / гипоэхогенный / гетерогенный
+
+МЕНИСКИ:
+— Медиальный: норма / повышение эхогенности / экструзия ___ мм
+— Латеральный: норма / изменён
+— Задний рог медиального: норма / изменён
+
+СВЯЗОЧНЫЙ АППАРАТ:
+— МКС: норма / утолщена / нарушение целостности
+— ЛКС: норма / изменена
+
+ПЕРИАРТИКУЛЯРНЫЕ ТКАНИ:
+— Бурсы: не расширены / расширена ___ бурса до ___ мм
+— Кисты: нет / есть: ___________
+
+КОСТНЫЕ СТРУКТУРЫ:
+— Контур: ровный / с краевыми экзостозами
+— Остеофиты: нет / есть: ___________
+
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________
+(артроза ___ ст. / синовита / менископатии / другое)
+
+Врач УЗД: ___________`},
+
+uzi_shoulder:{title:‘УЗИ плечевого сустава’,desc:‘Ротаторная манжета, AC-сустав, бурса’,
+body:`ПРОТОКОЛ УЗИ — ПЛЕЧЕВОЙ СУСТАВ
+
+Дата: ___________   ФИО: ___________
+Сторона: правая / левая / двусторонняя
+
+СУХОЖИЛИЕ НАДОСТНОЙ МЫШЦЫ:
+— Толщина: ___ мм (норма 5-7 мм)
+— Структура: однородная / гипоэхогенные зоны / разрыв
+— Кальцинаты: нет / есть (___ мм)
+— Энтезит: нет / есть
+
+СУХОЖИЛИЕ ПОДОСТНОЙ МЫШЦЫ:
+— Норма / утолщено до ___ мм / нарушение целостности
+
+СУХОЖИЛИЕ ПОДЛОПАТОЧНОЙ МЫШЦЫ:
+— Норма / изменено: ___________
+
+ДЛИННАЯ ГОЛОВКА БИЦЕПСА:
+— Сухожилие: норма / теносиновит / вывих / разрыв
+— Выпот в оболочке: нет / есть (___ мм)
+
+СУБАКРОМИАЛЬНАЯ БУРСА:
+— Не расширена / расширена до ___ мм
+— Содержимое: анэхогенное / гетерогенное
+
+АКС (акромиально-ключичный сустав):
+— Ширина: ___ мм (норма до 7 мм)
+— Выпот: нет / есть   Остеофиты: нет / есть
+
+СУСТАВНОЙ ХРЯЩ ГОЛОВКИ ПЛЕЧЕВОЙ КОСТИ:
+— Толщина: ___ мм   Структура: ___________
+
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________
+
+Врач УЗД: ___________`},
+
+uzi_hip:{title:‘УЗИ тазобедренного сустава’,desc:‘Хрящ, выпот, периартикулярные ткани’,
+body:`ПРОТОКОЛ УЗИ — ТАЗОБЕДРЕННЫЙ СУСТАВ
+
+Дата: ___________   ФИО: ___________
+Сторона: правая / левая / двусторонняя
+
+СУСТАВНАЯ ЩЕЛЬ:
+— Ширина: ___ мм (норма ≥3 мм)
+— В норме / сужена умеренно / значительно
+
+СУСТАВНОЙ ХРЯЩ ГОЛОВКИ:
+— Толщина: ___ мм (норма 2-3 мм)
+— Эхогенность: нормальная / снижена   Контур: ровный / неровный
+
+СИНОВИАЛЬНАЯ ОБОЛОЧКА:
+— Толщина: ___ мм   Васкуляризация: нет / есть
+
+ВЫПОТ:
+— Не определяется / определяется, объём ___ мл
+
+КАПСУЛА СУСТАВА:
+— Не утолщена / утолщена до ___ мм
+
+ПЕРИАРТИКУЛЯРНЫЕ ТКАНИ:
+— Сухожилие средней ягодичной мышцы: норма / тендинопатия
+— Подвздошно-поясничная мышца: норма / гематома
+— Бурсы: не расширены / расширена ___ бурса до ___ мм
+
+КОСТНЫЕ СТРУКТУРЫ:
+— Контур головки: ровный / с остеофитами
+— Вертлюжная впадина: норма / изменена
+
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________
+(коксартроза ___ ст. / синовита / тендинопатии / другое)
+
+Врач УЗД: ___________`},
+
+pod:{title:‘Подологический осмотр’,desc:‘Кожа, ногти, деформации, манипуляции’,
+body:`ПРОТОКОЛ ПОДОЛОГИЧЕСКОГО ОСМОТРА
+
+Дата: ___________   ФИО: ___________   Подолог: ___________
+
+ЖАЛОБЫ: ___________
+
+АНАМНЕЗ:
+Давность проблемы: ___________   Предыдущее лечение: ___________
+Сопутствующие: сахарный диабет / сосудистые нарушения / другое
+
+КОЖА СТОП:
+— Трещины: нет / есть: ___________
+— Мозоли / натоптыши: нет / есть, локализация: ___________
+— Гиперкератоз: нет / есть: ___________
+— Грибковое поражение: нет / есть: ___________
+— Межпальцевые промежутки: норма / мацерация / трещины
+
+НОГТЕВЫЕ ПЛАСТИНЫ:
+Правая стопа: 1:___ 2:___ 3:___ 4:___ 5:___
+Левая стопа:  1:___ 2:___ 3:___ 4:___ 5:___
+(норма / онихомикоз / онихолизис / вросший / дистрофия / утолщение)
+
+ДЕФОРМАЦИИ СТОПЫ:
+— Hallux valgus: нет / есть (I / II / III ст.)
+— Молоткообразные пальцы: нет / есть: ___________
+— Поперечное плоскостопие: нет / I / II / III ст.
+— Продольное плоскостопие: нет / I / II / III ст.
+— Пяточная шпора: нет / есть (справа / слева)
+
+ВЫПОЛНЕННЫЕ МАНИПУЛЯЦИИ:
+☐ Обработка гиперкератоза: ___________
+☐ Обработка ногтевых пластин: ___________
+☐ Лечение вросшего ногтя: резекция / коррекция скобой
+☐ Удаление мозолей: ___________
+☐ Аппаратная педикюрная обработка
+
+РЕКОМЕНДАЦИИ:
+Уход дома: ___________   Средства: ___________
+Обувь: ___________   Следующий визит через: ___________
+
+Подпись подолога: ___________`},
+
+rehab:{title:‘Индивидуальный план реабилитации’,desc:‘3 этапа, упражнения, ограничения’,
+body:`ИНДИВИДУАЛЬНЫЙ ПЛАН РЕАБИЛИТАЦИИ
+
+Дата: ___________   ФИО: ___________
+Реабилитолог: ___________   Лечащий врач: ___________
+
+ИСХОДНЫЕ ДАННЫЕ:
+Диагноз (МКБ-10): ___________
+Повод: после операции / консервативное лечение / хроническое заболевание
+ВАШ исходный: ___ / 10   Объём движений: ___________
+
+ЦЕЛИ РЕАБИЛИТАЦИИ:
+Краткосрочные (2-4 нед): ___________
+Среднесрочные (1-3 мес): ___________
+Долгосрочные: ___________
+
+ЭТАП 1 — РАННИЙ (1-2 нед.)
+Задачи: уменьшение боли, отёка, профилактика атрофии
+Упражнения:
+
+1. ___________ — ___ раз × ___ подходов
+1. ___________ — ___ раз × ___ подходов
+   Физиотерапия: ___________   Ограничения: ___________
+
+ЭТАП 2 — ВОССТАНОВИТЕЛЬНЫЙ (3-8 нед.)
+Задачи: восстановление объёма движений, укрепление мышц
+Упражнения:
+
+1. ___________ — ___ раз × ___ подходов
+1. ___________ — ___ раз × ___ подходов
+   Нагрузка: ___________
+
+ЭТАП 3 — ФУНКЦИОНАЛЬНЫЙ (2-4 мес.)
+Задачи: восстановление функции, возврат к активности
+Упражнения: ___________   Нагрузка: ___________
+Критерии перехода к полной нагрузке: ___________
+
+КОНТРОЛЬНЫЕ ТОЧКИ:
+— Через 2 нед: ___________
+— Через 1 мес: ___________
+— Через 3 мес: ___________
+
+КРИТЕРИИ ЗАВЕРШЕНИЯ РЕАБИЛИТАЦИИ:
+— ВАШ ≤ ___ / 10
+— Объём движений ≥ ___% от нормы
+— Мышечная сила ≥ ___% от нормы
+
+Подпись реабилитолога: ___________`},
+
+epicrisis:{title:‘Выписной эпикриз’,desc:‘Итог лечения, рекомендации, наблюдение’,
+body:`ВЫПИСНОЙ ЭПИКРИЗ
+
+Дата: ___________   ФИО: ___________   Д.р.: ___________
+Лечащий врач: ___________
+
+ОСНОВНОЙ ДИАГНОЗ (МКБ-10): ___________
+Осложнения: ___________   Сопутствующий: ___________
+
+ПЕРИОД ЛЕЧЕНИЯ: с ___________ по ___________
+
+ЖАЛОБЫ ПРИ ПОСТУПЛЕНИИ:
+
+-----
+
+РЕЗУЛЬТАТЫ ОБСЛЕДОВАНИЙ:
+Лабораторные данные: ___________
+УЗИ: ___________   МРТ/Рентген: ___________
+
+ПРОВЕДЁННОЕ ЛЕЧЕНИЕ:
+☐ PRP-терапия: ___ инъекций   Зона: ___________
+☐ УВТ: ___ сеансов   ☐ Физиотерапия: ___________
+☐ ЛФК   ☐ Медикаментозная терапия: ___________
+
+ДИНАМИКА:
+ВАШ до лечения: ___ / 10   ВАШ после: ___ / 10
+Объём движений: до ___   после: ___
+Оценка эффективности: значительное улучшение / улучшение / без динамики
+
+РЕКОМЕНДАЦИИ:
+
+1. -----
+1. -----
+
+Следующий визит: ___________
+
+Подпись врача: ___________`},
+
+consent:{title:‘Информированное согласие (PRP)’,desc:‘Правовой документ для пациента’,
+body:`ИНФОРМИРОВАННОЕ ДОБРОВОЛЬНОЕ СОГЛАСИЕ НА МЕДИЦИНСКОЕ ВМЕШАТЕЛЬСТВО
+Метод: PRP-терапия (Platelet Rich Plasma)
+
+Я, __________________________________ (ФИО), дата рождения: ___________,
+даю добровольное согласие на проведение PRP-терапии.
+
+Мне разъяснено:
+
+1. Суть метода: введение обогащённой тромбоцитами плазмы собственной крови
+1. Цель вмешательства: стимуляция регенерации тканей сустава / сухожилия
+1. Зона введения: ___________   Количество инъекций: ___
+1. Возможные риски: локальная болезненность 24-72 часа, гиперемия, отёк
+
+ПРОТИВОПОКАЗАНИЯ — мне разъяснены и отсутствуют:
+☐ Онкологические заболевания   ☐ Нарушения свёртываемости крови
+☐ Активная инфекция в зоне введения   ☐ Беременность
+☐ Приём антикоагулянтов без их отмены   ☐ Тромбоцитопения
+
+Я уведомлён о необходимости:
+— Отменить НПВС за 3 дня до процедуры
+— Исключить алкоголь за 2 дня
+— Ограничить нагрузку после введения на ___ дней
+
+Я вправе отказаться от вмешательства в любой момент.
+
+Подпись пациента: ___________   Дата: ___________
+Подпись врача: ___________`},
+
+memo:{title:‘Памятка: подготовка к PRP’,desc:‘Рассылка пациентам в WhatsApp’,
+body:`Уважаемый(ая) [Имя]!
+
+Напоминаем о вашей процедуре PRP-терапии [дата, время].
+
+Как подготовиться:
+✓ За 3 дня — отменить НПВС (аспирин, ибупрофен, диклофенак)
+✓ За 2 дня — исключить алкоголь
+✓ В день процедуры — лёгкий завтрак, не голодать
+✓ Взять с собой результаты анализов крови (если есть)
+
+После процедуры:
+— Небольшая боль в месте укола 1-3 дня — это нормальная реакция
+— Не принимать НПВС ещё 3 дня после
+— Избегать тепловых процедур 48 часов
+— Ограничить нагрузку на сустав ___ дней
+
+Ждём вас! Если вопросы — пишите или звоните.
+
+С уважением, Клиника АльтернативА
+📞 [телефон]`}
+};
+
+let curTpl=‘ortho’;
+function loadTpl(el,id){
+document.querySelectorAll(’.tplcard’).forEach(c=>c.classList.remove(‘sel’));
+el.classList.add(‘sel’);
+curTpl=id;
+const d=TPL_DATA[id];
+document.getElementById(‘tpl-title’).textContent=d.title;
+document.getElementById(‘tpl-desc’).textContent=d.desc;
+document.getElementById(‘tpl-body’).textContent=d.body;
+}
+// Init first template
+window.addEventListener(‘DOMContentLoaded’,()=>{
+document.getElementById(‘tpl-body’).textContent=TPL_DATA.ortho.body;
+});
+
+function copyTpl(){
+const txt=document.getElementById(‘tpl-body’).textContent;
+navigator.clipboard.writeText(txt).then(()=>toast(‘📋 Шаблон скопирован’));
+}
+
+async function aiTplFill(){
+const d=TPL_DATA[curTpl];
+const prompt=`Заполни шаблон "${d.title}" для пациента Смирновой Елены Александровны, 54 г., Ж. Диагноз M17.1 — первичный гонартроз правого коленного сустава, 2 стадия. ВАШ 6/10. Назначен курс PRP ×3. Оформи как готовый протокол.`;
+addMsg(‘tpl’,‘user’,`AI: заполни шаблон "${d.title}"`);addLD(‘tpl’);
+convs.tpl.push({role:‘user’,content:prompt});
+const r=await claude(convs.tpl);
+rmLD(‘tpl’);convs.tpl.push({role:‘assistant’,content:r});
+addMsg(‘tpl’,‘bot’,r);
+toast(‘✅ AI-протокол готов в чате’);
+}
+
+async function genDoc(){
+const tp=document.getElementById(‘doc-type’).value;
+const extra=document.getElementById(‘doc-extra’).value;
+const prompt=`Сгенерируй документ: ${tp}. Пациент: Смирнова Е.А., 54 г., M17.1. ${extra}`;
+const btn=event.target;btn.textContent=‘⏳ Генерирую…’;btn.disabled=true;
+const r=await claude([{role:‘user’,content:prompt}]);
+btn.textContent=‘🤖 Сгенерировать документ’;btn.disabled=false;
+document.getElementById(‘doc-txt’).textContent=r;
+document.getElementById(‘doc-out’).style.display=‘block’;
+}
+
+async function crmAI(who){
+let prompt=’’;
+if(who===‘zakh’) prompt=‘Пациент спрашивает о PRP: “Хочу записаться на PRP. Болит колено год. Цена?” Составь вежливый ответ администратора клиники, объясни суть PRP, предложи записаться на консультацию.’;
+else prompt=‘Пациент жалуется после PRP: “Боль 4 дня после PRP. Нормально?” Объясни что реакционная боль 24-72ч — норма, уточни что именно 4 дня требует контроля врача, предложи перезвонить.’;
+const rz=document.getElementById(‘crm-rz’);
+const rt=document.getElementById(‘crm-rt’);
+rz.style.display=‘none’;rt.textContent=‘⏳ AI формирует ответ…’;rz.style.display=‘block’;
+const r=await claude([{role:‘user’,content:prompt}],‘Ты — администратор медицинской клиники АльтернативА. Отвечай вежливо, профессионально, на русском.’);
+rt.textContent=r;
+}
+</script>
+
+</body>
+</html>
+
+<!-- MODALS -->
+
+<div class="ov" id="m-newvisit"><div class="modal">
+  <div class="mh"><div class="mt2">Новый приём</div><div class="mx" onclick="closeM('m-newvisit')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Смирнова Е.А.</option><option>Козлов В.Н.</option><option>+ Новый пациент</option></select></div><div class="fg"><label class="fl">Врач</label><select class="fc"><option>Иванов П.С.</option><option>Васильев К.Р.</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Дата</label><input class="fc" type="date" value="2026-03-09"></div><div class="fg"><label class="fl">Время</label><select class="fc"><option>09:00</option><option>10:00</option><option>11:00</option><option>12:00</option><option>14:00</option></select></div></div>
+  <div class="fg"><label class="fl">Тип визита</label><select class="fc"><option>Первичный осмотр</option><option>Повторный</option><option>PRP-инъекция</option><option>УЗИ</option><option>Подология</option></select></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newvisit')">Отмена</button><button class="btn bp" onclick="closeM('m-newvisit');toast('✅ Запись создана')">Записать</button></div>
+</div></div>
+
+<div class="ov" id="m-newpt"><div class="modal">
+  <div class="mh"><div class="mt2">Новый пациент</div><div class="mx" onclick="closeM('m-newpt')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Фамилия</label><input class="fc" placeholder="Иванова"></div><div class="fg"><label class="fl">Имя</label><input class="fc" placeholder="Мария"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Отчество</label><input class="fc" placeholder="Петровна"></div><div class="fg"><label class="fl">Дата рождения</label><input class="fc" type="date"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Телефон</label><input class="fc" placeholder="+7 900 000-00-00"></div><div class="fg"><label class="fl">Пол</label><select class="fc"><option>Женский</option><option>Мужской</option></select></div></div>
+  <div class="fg"><label class="fl">Источник</label><select class="fc"><option>Рекомендация</option><option>Яндекс</option><option>2GIS</option><option>Instagram</option><option>Telegram</option></select></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newpt')">Отмена</button><button class="btn bp" onclick="closeM('m-newpt');toast('✅ Пациент добавлен')">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="m-prp"><div class="modal">
+  <div class="mh"><div class="mt2">Протокол PRP-терапии</div><div class="mx" onclick="closeM('m-prp')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">Пациент</label><select class="fc"><option>Смирнова Е.А.</option><option>Козлов В.Н.</option></select></div><div class="fg"><label class="fl">Инъекция №</label><select class="fc"><option>1 из 3</option><option>2 из 3</option><option>3 из 3</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Кровь (мл)</label><input class="fc" type="number" value="27"></div><div class="fg"><label class="fl">PRP (мл)</label><input class="fc" type="number" value="4"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Обороты</label><input class="fc" value="3200"></div><div class="fg"><label class="fl">Время (мин)</label><input class="fc" value="10"></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Зона введения</label><select class="fc"><option>Коленный (правый)</option><option>ТБС правый</option><option>Плечевой</option></select></div><div class="fg"><label class="fl">Контроль</label><select class="fc"><option>УЗИ-навигация</option><option>Клинически</option></select></div></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-prp')">Отмена</button><button class="btn bm" onclick="closeM('m-prp');toast('✅ Протокол PRP сохранён')">Сохранить</button></div>
+</div></div>
+
+<div class="ov" id="m-notif"><div class="modal">
+  <div class="mh"><div class="mt2">Уведомления</div><div class="mx" onclick="closeM('m-notif')">✕</div></div>
+  <div class="al a-re">🚨 Гришин А.К. — боль 4 дня после PRP. Нужен звонок!</div>
+  <div class="al a-am">⚠️ Козлов В.Н. — варфарин. Уточнить до процедуры.</div>
+  <div class="al a-bl">📅 Смирнова Е.А. — PRP №1 назначена на 20.03.</div>
+  <div class="al a-mi">✅ Новиков С.П. — курс завершён успешно.</div>
+  <div style="text-align:right;margin-top:9px;"><button class="btn bg" onclick="closeM('m-notif')">Закрыть</button></div>
+</div></div>
+
+<div class="ov" id="m-doc"><div class="modal">
+  <div class="mh"><div class="mt2">Документы пациента</div><div class="mx" onclick="closeM('m-doc')">✕</div></div>
+  <div class="pc"><div class="pi" style="background:var(--blue-l);">📄</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Протокол осмотра 09.03.2026</div></div><button class="btn bg xs" onclick="toast('📥 Скачивание...')">Скачать</button></div>
+  <div class="pc"><div class="pi" style="background:var(--rose-l);">📋</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Информированное согласие PRP</div></div><button class="btn bg xs" onclick="toast('📥 Скачивание...')">Скачать</button></div>
+  <div class="pc"><div class="pi" style="background:rgba(52,211,153,.1);">📱</div><div style="flex:1;"><div style="font-size:12px;font-weight:600;">Памятка: PRP (WhatsApp)</div></div><button class="btn bg xs" onclick="toast('📱 Переотправлено')">Переслать</button></div>
+  <div style="text-align:right;margin-top:9px;"><button class="btn bp" onclick="closeM('m-doc');go('docs')">Создать новый →</button></div>
+</div></div>
+
+<div class="ov" id="m-s1"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Первичный звонок</div><div class="mx" onclick="closeM('m-s1')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.85;"><b>Пациент:</b> "Хочу записаться к ортопеду."<br><br><b>Администратор:</b> "Здравствуйте! Рады вам помочь. Подскажите — вас беспокоит конкретный сустав? Вы были у нас раньше?<br><br>[Первичный]: Отлично, запишем на первичный осмотр. У нас есть время [варианты]. Что удобно?"</div><div style="text-align:right;margin-top:10px;"><button class="btn bg" onclick="closeM('m-s1')">Закрыть</button></div></div></div>
+<div class="ov" id="m-s2"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Вопрос о PRP</div><div class="mx" onclick="closeM('m-s2')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.85;"><b>Пациент:</b> "Что такое PRP?"<br><br><b>Администратор:</b> "PRP — лечение собственной плазмой крови прямо в сустав. Никакой химии — только ваши факторы роста. Болезненность минимальная, при необходимости местная анестезия.<br><br>Запишитесь на консультацию — врач скажет, подходит ли вам этот метод."</div><div style="text-align:right;margin-top:10px;"><button class="btn bg" onclick="closeM('m-s2')">Закрыть</button></div></div></div>
+<div class="ov" id="m-s3"><div class="modal"><div class="mh"><div class="mt2">Скрипт: Возражение «Дорого»</div><div class="mx" onclick="closeM('m-s3')">✕</div></div><div style="background:#f8f9ff;border-radius:10px;padding:14px;font-size:13px;line-height:1.85;"><b>Пациент:</b> "В другой клинике дешевле."<br><br><b>Администратор:</b> "Понимаю. В нашу стоимость входит:<br>— Врач-ортопед 10+ лет опыта<br>— Введение под УЗИ-контролем<br>— Наблюдение весь курс<br>— Сертифицированные материалы<br><br>Доступна рассрочка на курс лечения."</div><div style="text-align:right;margin-top:10px;"><button class="btn bg" onclick="closeM('m-s3')">Закрыть</button></div></div></div>
+
+<div class="ov" id="m-newuser"><div class="modal">
+  <div class="mh"><div class="mt2">Новый пользователь</div><div class="mx" onclick="closeM('m-newuser')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">ФИО</label><input class="fc" placeholder="Иванова Мария Петровна"></div><div class="fg"><label class="fl">Роль</label><select class="fc"><option>Врач</option><option>Администратор</option><option>Руководитель</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Логин</label><input class="fc" placeholder="doctor2"></div><div class="fg"><label class="fl">Пароль</label><input class="fc" type="password" placeholder="••••••••"></div></div>
+  <div class="fg"><label class="fl">Email</label><input class="fc" type="email" placeholder="user@alternativa.ru"></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-newuser')">Отмена</button><button class="btn bp" onclick="closeM('m-newuser');toast('✅ Пользователь создан')">Создать</button></div>
+</div></div>
+
+<div class="ov" id="m-edituser"><div class="modal">
+  <div class="mh"><div class="mt2">Редактировать пользователя</div><div class="mx" onclick="closeM('m-edituser')">✕</div></div>
+  <div class="fr"><div class="fg"><label class="fl">ФИО</label><input class="fc" value="Иванов Павел Сергеевич"></div><div class="fg"><label class="fl">Роль</label><select class="fc"><option>Врач</option><option>Администратор</option><option>Руководитель</option></select></div></div>
+  <div class="fr"><div class="fg"><label class="fl">Новый пароль</label><input class="fc" type="password" placeholder="Оставьте пустым"></div><div class="fg"><label class="fl">Статус</label><select class="fc"><option>Активен</option><option>Заблокирован</option></select></div></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-edituser')">Отмена</button><button class="btn bp" onclick="closeM('m-edituser');toast('✅ Данные обновлены')">Сохранить</button><button class="btn bd" onclick="closeM('m-edituser');toast('🚫 Доступ заблокирован')">Заблокировать</button></div>
+</div></div>
+
+<div class="ov" id="m-stock"><div class="modal">
+  <div class="mh"><div class="mt2">Приход на склад</div><div class="mx" onclick="closeM('m-stock')">✕</div></div>
+  <div class="fg"><label class="fl">Наименование</label><input class="fc" placeholder="Пробирки Regen Lab"></div>
+  <div class="fr"><div class="fg"><label class="fl">Количество</label><input class="fc" type="number" placeholder="50"></div><div class="fg"><label class="fl">Партия</label><input class="fc" placeholder="RL-2025-XXXX"></div></div>
+  <div class="fg"><label class="fl">Срок годности</label><input class="fc" type="date"></div>
+  <div style="display:flex;gap:7px;justify-content:flex-end;"><button class="btn bg" onclick="closeM('m-stock')">Отмена</button><button class="btn bp" onclick="closeM('m-stock');toast('✅ Приход оформлен')">Оформить</button></div>
+</div></div>
+
+<script>
+// ═══ CREDENTIALS ═══
+const USERS={
+  director:{pass:'1234',role:'director',name:'Куликова Д.И.',label:'👑 Руководитель',cls:'dir',initials:'КД',color:'linear-gradient(135deg,#8b5cf6,#a78bfa)'},
+  doctor:  {pass:'1234',role:'doctor',  name:'Иванов П.С.',  label:'🩺 Врач',        cls:'doc',initials:'ИП',color:'linear-gradient(135deg,#4a6cf7,#748ffc)'},
+  admin:   {pass:'1234',role:'admin',   name:'Морозова А.В.',label:'📋 Администратор',cls:'adm',initials:'МА',color:'linear-gradient(135deg,#f472b6,#ec4899)'},
+};
+
+// ═══ PERMISSIONS ═══
+const PERMS={
+  director:['dash','sched','patients','emr','rehab','prp','uzi','pod','crm','tpl','docs','analytics','stock','users'],
+  doctor:  ['dash','sched','patients','emr','rehab','prp','uzi','pod','crm','tpl','docs','stock'],
+  admin:   ['dash','sched','patients','crm','docs'],
+};
+
+let CU=null, selRole='director';
+
+function selRoleUI(el,r){
+  document.querySelectorAll('.lrole').forEach(x=>x.classList.remove('on'));
+  el.classList.add('on'); selRole=r;
+  const d={director:'director',doctor:'doctor',admin:'admin'};
+  document.getElementById('lu').value=d[r];
+}
+
+function login(){
+  const u=document.getElementById('lu').value.trim();
+  const p=document.getElementById('lp').value;
+  const err=document.getElementById('lerr');
+  const ud=USERS[u];
+  if(!ud||ud.pass!==p){err.style.display='block';return;}
+  err.style.display='none';
+  CU={...ud,login:u};
+  startApp();
+}
+
+function startApp(){
+  document.getElementById('login').style.display='none';
+  const app=document.getElementById('app');
+  app.style.display='flex';
+
+  // topbar
+  document.getElementById('tname').textContent=CU.name;
+  const trb=document.getElementById('trb');
+  trb.className='trb '+CU.cls;
+  trb.textContent=CU.label;
+
+  // sidebar user
+  const av=document.getElementById('sava');
+  av.textContent=CU.initials;
+  av.style.background=CU.color;
+  document.getElementById('sname').textContent=CU.name;
+  document.getElementById('srole').textContent=CU.label;
+
+  applyPerms();
+  go('dash');
+}
+
+function applyPerms(){
+  const allowed=PERMS[CU.role];
+  document.querySelectorAll('.ni[id^="n-"]').forEach(ni=>{
+    const pg=ni.id.replace('n-','');
+    if(allowed.includes(pg)) ni.classList.remove('lk');
+    else ni.classList.add('lk');
+  });
+  // hide buttons based on role
+  const isAdmin=CU.role==='admin';
+  ['btn-newpt','btn-prp','btn-tpl','emr-ai-btn','emr-save'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display=isAdmin?'none':'';
+  });
+  if(CU.role==='doctor'){
+    const st=document.getElementById('btn-stock');
+    if(st) st.style.display='none';
+  }
+}
+
+function logout(){
+  CU=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login').style.display='flex';
+  document.getElementById('lp').value='';
+  document.getElementById('lu').value='director';
+  document.querySelectorAll('.lrole').forEach(x=>x.classList.remove('on'));
+  document.getElementById('rb-d').classList.add('on');
+}
+
+// ═══ NAVIGATION ═══
+function go(id){
+  if(CU&&!PERMS[CU.role].includes(id)){showDenied(id);return;}
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  const pg=document.getElementById('p-'+id);
+  if(pg) pg.classList.add('on');
+  const ni=document.getElementById('n-'+id);
+  if(ni) ni.classList.add('on');
+}
+
+const pNames={analytics:'Аналитика',users:'Пользователи',emr:'ЭМК / Протоколы',
+  prp:'PRP-терапия',uzi:'УЗИ-диагностика',pod:'Подология',tpl:'Шаблоны протоколов',
+  rehab:'Реабилитация',stock:'Склад'};
+
+function showDenied(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  let pg=document.getElementById('p-'+id);
+  if(!pg){pg=document.createElement('div');pg.className='page';pg.id='p-'+id;document.querySelector('.cnt').appendChild(pg);}
+  pg.innerHTML=`<div class="aden"><div class="ai2">🔒</div><h3>Доступ ограничен</h3><p>Раздел «${pNames[id]||id}» недоступен для роли <b>${CU.label}</b>.<br>Обратитесь к руководителю клиники.</p></div>`;
+  pg.classList.add('on');
+}
+
+// ═══ TABS ═══
+function swTab(el,tid){
+  el.parentElement.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['te-exam','te-hist','te-plan','te-labs'].forEach(id=>{
+    const e=document.getElementById(id);if(e)e.style.display='none';
+  });
+  const t=document.getElementById(tid);if(t)t.style.display='block';
+}
+
+// ═══ MODALS ═══
+function openM(id){const m=document.getElementById(id);if(m)m.classList.add('open');}
+function closeM(id){const m=document.getElementById(id);if(m)m.classList.remove('open');}
+document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+// ═══ TOAST ═══
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=msg;document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ═══ AI ═══
+const SYS=`Ты — медицинский AI-ассистент клиники «АльтернативА». Профиль: ортопедия, регенеративная медицина (PRP, ГК, озонотерапия), УЗД ОДА, подология, реабилитация. ПРАВИЛА: Только русский язык. МКБ-10. Структура протокола: Жалобы→Анамнез→Осмотр→Заключение→Рекомендации. Не ставь диагнозы самостоятельно. Упоминай противопоказания. Будь точным и структурированным.`;
+
+const convs={dash:[],emr:[],uzi:[],rehab:[],tpl:[]};
+
+async function claude(msgs,extra=''){
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS+(extra?'\n\n'+extra:''),messages:msgs})
+    });
+    const d=await r.json();
+    return d.content?.map(c=>c.text||'').join('')||'Нет ответа';
+  }catch{return 'Ошибка подключения к AI.';}
+}
+
+function addMsg(cid,role,txt){
+  const c=document.getElementById('m-'+cid);if(!c)return;
+  const d=document.createElement('div');
+  d.className='am '+(role==='user'?'usr':'bot');
+  d.innerHTML=`<div class="amr">${role==='user'?'👨‍⚕️ Врач':'🤖 AI'}</div>${txt.replace(/\n/g,'<br>')}`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addLD(cid){
+  const c=document.getElementById('m-'+cid);if(!c)return;
+  const d=document.createElement('div');d.className='am bot';d.id='ld-'+cid;
+  d.innerHTML='<div class="aild"><span></span><span></span><span></span></div>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function rmLD(cid){const e=document.getElementById('ld-'+cid);if(e)e.remove();}
+
+async function aiSend(cid){
+  const inp=document.getElementById('i-'+cid);if(!inp)return;
+  const q=inp.value.trim();if(!q)return;
+  inp.value='';
+  convs[cid]=convs[cid]||[];
+  convs[cid].push({role:'user',content:q});
+  addMsg(cid,'user',q);
+  addLD(cid);
+  const txt=await claude(convs[cid]);
+  rmLD(cid);
+  convs[cid].push({role:'assistant',content:txt});
+  addMsg(cid,'bot',txt);
+}
+
+async function aiProto(){
+  const c='emr';
+  const q='Составь краткий протокол осмотра для Смирновой Е.А. (54 г., M17.1 — гонартроз правого КС 2 ст., ВАШ 6/10, хондромаляция по МРТ, синовит умеренный, НПВС принимает). Включи план лечения с PRP-терапией.';
+  convs[c].push({role:'user',content:q});
+  addMsg(c,'user','🤖 Генерация AI-протокола...');
+  addLD(c);
+  const txt=await claude(convs[c]);
+  rmLD(c);
+  convs[c].push({role:'assistant',content:txt});
+  addMsg(c,'bot',txt);
+}
+
+async function aiUZI(){
+  const c='uzi';
+  const q='Составь УЗИ-заключение: коленный сустав правый. Щель медиально 3.2 мм, латерально 4.1 мм. Хрящ 1.8 мм. Синовия 3.4 мм, утолщена. Выпот 4 мл гипоэхогенный. Контур суставных поверхностей неровный с краевыми остеофитами.';
+  convs[c].push({role:'user',content:q});
+  addLD(c);
+  const txt=await claude(convs[c]);
+  rmLD(c);
+  const el=document.getElementById('uzi-c');
+  if(el)el.value=txt;
+  convs[c].push({role:'assistant',content:txt});
+  addMsg(c,'bot',txt);
+}
+
+async function aiRehab(){
+  const c='rehab';
+  const q='Составь индивидуальный план реабилитации для Смирновой Е.А. (54 г., M17.1, ВАШ 6/10, после курса PRP-терапии). Включи 3 этапа с упражнениями, нагрузкой и ограничениями.';
+  convs[c].push({role:'user',content:q});
+  addMsg(c,'user','🤖 AI-план реабилитации...');
+  addLD(c);
+  const txt=await claude(convs[c]);
+  rmLD(c);
+  convs[c].push({role:'assistant',content:txt});
+  addMsg(c,'bot',txt);
+  const r=document.getElementById('rehab-r');
+  if(r){r.innerHTML=`<div class="al a-mi" style="margin-top:10px;">🤖 AI-план сформирован — см. чат справа</div>`;}
+}
+
+// CRM AI
+async function crmAI(who){
+  const msgs={
+    zakh:'Захарова М.В. пишет: хочет записаться на PRP, болит колено год, спрашивает цену. Напиши вежливый ответ администратора с объяснением PRP и предложением записаться.',
+    grish:'Гришин А.К. пишет после PRP: боль 4 дня, спрашивает нормально ли это. Напиши ответ с медицинским объяснением и рекомендацией обратиться к врачу.'
+  };
+  const rz=document.getElementById('crm-rz');
+  const rt=document.getElementById('crm-rt');
+  rz.style.display='block';
+  rt.textContent='🔄 AI формирует ответ...';
+  const txt=await claude([{role:'user',content:msgs[who]}],'Ты — администратор медицинской клиники. Пиши вежливо, профессионально, по-русски.');
+  rt.innerHTML=txt.replace(/\n/g,'<br>');
+}
+
+// TEMPLATES
+const TPLS={
+  ortho:{title:'Первичный осмотр ортопеда',desc:'Полный протокол первичного приёма',body:`ПРОТОКОЛ ПЕРВИЧНОГО ОСМОТРА ОРТОПЕДА
+
+Дата: ___________
+ФИО пациента: ___________
+Дата рождения: ___________ Возраст: ___
+Пол: М / Ж
+
+─────────────────────────────────────
+ЖАЛОБЫ:
+Боль в области: ___________
+Характер боли: ноющая / острая / жгучая / тянущая
+Интенсивность (ВАШ 0-10): ___
+Усиливается при: ходьбе / нагрузке / в покое / ночью
+Утренняя скованность: есть / нет, длительность: ___ мин
+
+─────────────────────────────────────
+АНАМНЕЗ:
+Давность жалоб: ___________
+Что предшествовало: травма / переохлаждение / нагрузка
+Предыдущее лечение: ___________
+Эффект от лечения: ___________
+Сопутствующие заболевания: ___________
+Аллергоанамнез: ___________
+Принимаемые препараты: ___________
+
+─────────────────────────────────────
+ОБЪЕКТИВНЫЙ ОСМОТР:
+Масса тела: ___ кг, рост: ___ см, ИМТ: ___
+
+ЛОКАЛЬНЫЙ СТАТУС (___ сустав):
+Ось конечности: не нарушена / вальгус / варус
+Деформация: нет / есть: ___________
+Отёк: нет / есть (степень: +/++/+++)
+Гиперемия: нет / есть
+Пальпация — болезненность: ___________
+Крепитация: нет / есть
+
+Объём движений:
+— сгибание: ___ ° (норма: ___)
+— разгибание: ___ ° (норма: ___)
+— ограничение: нет / умеренное / значительное
+
+Специальные тесты:
+— Мак-Мюррей: положительный / отрицательный
+— Лахман: положительный / отрицательный
+— Апли: положительный / отрицательный
+
+─────────────────────────────────────
+ДАННЫЕ ОБСЛЕДОВАНИЙ:
+МРТ / Рентген / КТ: ___________
+УЗИ: ___________
+Лабораторные данные: ___________
+
+─────────────────────────────────────
+ЗАКЛЮЧЕНИЕ:
+Диагноз (МКБ-10): ___________
+Стадия: ___________
+Сторона: правая / левая / двусторонняя
+
+─────────────────────────────────────
+ПЛАН ЛЕЧЕНИЯ:
+☐ PRP-терапия: ___ инъекций, интервал ___ дней
+☐ УЗИ-контрольное: ___________
+☐ Физиотерапия: ___________
+☐ ЛФК / реабилитация: ___________
+☐ Подология: ___________
+☐ Контрольный осмотр через: ___________
+
+Рекомендации: ___________
+
+Подпись врача: ___________ Печать: ___________`},
+
+  prp:{title:'Протокол PRP-терапии',desc:'Забор крови, центрифугирование, введение',body:`ПРОТОКОЛ ПРОВЕДЕНИЯ PRP-ТЕРАПИИ
+
+Дата: ___________
+ФИО пациента: ___________
+Лечащий врач: ___________
+
+─────────────────────────────────────
+ПОКАЗАНИЯ:
+Диагноз (МКБ-10): ___________
+Зона введения: ___________
+Номер инъекции в курсе: ___ из ___
+
+─────────────────────────────────────
+ПРОТИВОПОКАЗАНИЯ — ПРОВЕРКА:
+☐ Онкологические заболевания — нет
+☐ Системные заболевания крови — нет
+☐ Активная инфекция в зоне введения — нет
+☐ Тромбоцитопения (тромбоциты <150 000) — нет
+☐ Антикоагулянтная терапия — нет / отменена за ___ дней
+☐ Аллергия на анестетики — нет
+☐ Беременность — нет
+
+─────────────────────────────────────
+ЗАБОР КРОВИ:
+Объём забранной крови: ___ мл
+Пробирки: ___ шт.
+Центрифугирование: ___ об/мин, ___ мин
+Объём PRP: ___ мл
+Концентрация тромбоцитов: ___ × 10⁹/л
+Активация: с активатором / без активатора
+
+─────────────────────────────────────
+ПРОЦЕДУРА:
+Положение пациента: лёжа / сидя
+Обработка кожи: хлоргексидин / йод / спирт
+Анестезия: без / местная (препарат: _________)
+Игла: ___ G
+Контроль: УЗИ-навигация / клинически
+Введено PRP: ___ мл
+Техника: болюсное / веерное / периостальное
+
+─────────────────────────────────────
+ПЕРЕНОСИМОСТЬ: хорошая / удовлетворительная
+Побочных реакций: нет / есть: ___________
+
+─────────────────────────────────────
+РЕКОМЕНДАЦИИ ПОСЛЕ:
+— Ограничить нагрузку: ___ дней
+— Исключить НПВС: ___ дней
+— Исключить тепловые процедуры: 48 часов
+— Возможна реакционная боль 24-72 часа — норма
+— Следующая инъекция через: ___ дней
+
+Подпись врача: ___________ Подпись пациента: ___________`},
+
+  uzi_knee:{title:'УЗИ коленного сустава',desc:'Щель, хрящ, синовия, выпот, мениски',body:`ПРОТОКОЛ УЗИ — КОЛЕННЫЙ СУСТАВ
+
+Дата: ___________
+Пациент: ___________
+Аппарат: ___________  Датчик: ___ МГц
+Сторона: правая / левая / двусторонняя
+
+─────────────────────────────────────
+СУСТАВНАЯ ЩЕЛЬ:
+— медиально: ___ мм (норма ≥4 мм)
+— латерально: ___ мм
+— не сужена / умеренно сужена / значительно сужена
+
+СУСТАВНОЙ ХРЯЩ:
+— толщина: ___ мм (норма 2-4 мм)
+— эхогенность: нормальная / снижена
+— контур: ровный / неровный
+— структура: однородная / неоднородная
+
+СИНОВИАЛЬНАЯ ОБОЛОЧКА:
+— толщина: ___ мм (норма до 2 мм)
+— не утолщена / утолщена
+— ЦДК: нет / единичные сосуды / выражена
+
+ВЫПОТ:
+— не определяется / определяется ___ мл
+— анэхогенный / гипоэхогенный / гетерогенный
+
+МЕНИСКИ:
+— медиальный: норма / повышение эхогенности / экструзия ___ мм
+— латеральный: норма / изменён
+
+СВЯЗКИ:
+— МКС: норма / утолщена / изменена
+— ЛКС: норма / изменена
+
+ПЕРИАРТИКУЛЯРНЫЕ ТКАНИ:
+— бурсы: не расширены / расширена ___ до ___ мм
+— кисты: нет / есть: ___________
+
+КОСТНЫЕ СТРУКТУРЫ:
+— контур: ровный / с краевыми остеофитами
+— остеофиты: нет / есть: ___________
+
+─────────────────────────────────────
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________ артроза ___ ст. / синовита / тендинопатии
+
+Врач УЗД: ___________`},
+
+  uzi_shoulder:{title:'УЗИ плечевого сустава',desc:'Ротаторная манжета, AC-сустав, бурса',body:`ПРОТОКОЛ УЗИ — ПЛЕЧЕВОЙ СУСТАВ
+
+Дата: ___________
+Пациент: ___________
+Сторона: правая / левая
+
+─────────────────────────────────────
+СУХОЖИЛИЯ РОТАТОРНОЙ МАНЖЕТЫ:
+— надостное: норма / утолщено ___ мм / кальцинаты / частичный разрыв / полный разрыв
+— подостное: норма / изменено
+— подлопаточное: норма / изменено
+— малое круглое: норма / изменено
+
+СУБАКРОМИАЛЬНАЯ БУРСА:
+— не расширена / расширена до ___ мм
+— содержимое: анэхогенное / гетерогенное
+
+СУХОЖИЛИЕ ДЛИННОЙ ГОЛОВКИ БИЦЕПСА:
+— норма / утолщено / кальцинаты / вывих
+
+AC-СУСТАВ:
+— щель: ___ мм (норма 3-5 мм)
+— артроз: нет / есть
+
+СУСТАВНАЯ ГУБА:
+— норма / дефект / кальцинаты
+
+─────────────────────────────────────
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________
+(тендинопатии / частичного разрыва / субакромиального импинджмента / артроза)
+
+Врач УЗД: ___________`},
+
+  uzi_hip:{title:'УЗИ тазобедренного сустава',desc:'Хрящ, выпот, периартикулярные ткани',body:`ПРОТОКОЛ УЗИ — ТАЗОБЕДРЕННЫЙ СУСТАВ
+
+Дата: ___________
+Пациент: ___________
+Сторона: правая / левая / двусторонняя
+
+─────────────────────────────────────
+СУСТАВНАЯ ЩЕЛЬ:
+— ширина: ___ мм (норма ≥3 мм)
+— сужена: нет / умеренно / значительно
+
+СУСТАВНОЙ ХРЯЩ:
+— головка бедренной кости: ___ мм
+— вертлужная впадина: норма / дефект
+
+СИНОВИАЛЬНАЯ ОБОЛОЧКА:
+— толщина: ___ мм
+— не утолщена / утолщена
+
+ВЫПОТ:
+— не определяется / определяется ___ мл
+
+СУХОЖИЛИЯ:
+— подвздошно-поясничное: норма / утолщено / щёлкающее
+— средняя ягодичная: норма / тендинопатия
+
+ПЕРИАРТИКУЛЯРНЫЕ ТКАНИ:
+— бурсы: не расширены / расширена ___ бурса до ___ мм
+
+КОСТНЫЕ СТРУКТУРЫ:
+— контур головки: ровный / деформирован
+— остеофиты: нет / есть
+
+─────────────────────────────────────
+ЗАКЛЮЧЕНИЕ:
+Эхо-признаки ___________ коксартроза ___ ст. / синовита
+
+Врач УЗД: ___________`},
+
+  pod:{title:'Подологический осмотр',desc:'Кожа, ногти, деформации, манипуляции',body:`ПРОТОКОЛ ПОДОЛОГИЧЕСКОГО ОСМОТРА
+
+Дата: ___________
+Пациент: ___________
+Подолог: ___________
+
+─────────────────────────────────────
+ЖАЛОБЫ: ___________
+
+АНАМНЕЗ:
+Давность: ___________
+Сопутствующие: СД / сосудистые нарушения / другое
+Обувь: ортопедическая / обычная / спортивная
+
+─────────────────────────────────────
+КОЖА СТОП:
+— Трещины: нет / есть: ___________
+— Мозоли / натоптыши: нет / есть: ___________
+— Гиперкератоз: нет / есть: ___________
+— Грибок: нет / есть: ___________
+— Межпальцевые пространства: норма / мацерация
+
+НОГТЕВЫЕ ПЛАСТИНЫ:
+П1: норма / онихомикоз / онихолизис / вросший
+П2-5: ___________
+Л1: норма / онихомикоз / онихолизис / вросший
+Л2-5: ___________
+
+ДЕФОРМАЦИИ:
+— Hallux valgus: нет / I / II / III ст.
+— Молоткообразные пальцы: нет / есть
+— Поперечное плоскостопие: нет / I / II / III ст.
+— Продольное плоскостопие: нет / I / II / III ст.
+— Пяточная шпора: нет / есть
+
+─────────────────────────────────────
+МАНИПУЛЯЦИИ:
+☐ Обработка гиперкератоза
+☐ Обработка ногтевых пластин
+☐ Лечение вросшего ногтя
+☐ Удаление мозолей
+☐ Антисептическая обработка
+☐ Аппаратный педикюр
+
+─────────────────────────────────────
+РЕКОМЕНДАЦИИ:
+Следующий визит через: ___________
+
+Подпись подолога: ___________`},
+
+  rehab:{title:'Индивидуальный план реабилитации',desc:'3 этапа, упражнения, ограничения',body:`ИНДИВИДУАЛЬНЫЙ ПЛАН РЕАБИЛИТАЦИИ
+
+Пациент: ___________
+Диагноз (МКБ-10): ___________
+Реабилитолог: ___________
+Дата: ___________
+
+─────────────────────────────────────
+ИСХОДНЫЙ СТАТУС:
+— ВАШ: ___ / 10
+— Объём движений: ___________
+— Мышечная сила: ___________
+— Ограничения: ___________
+
+ЦЕЛИ:
+Краткосрочные (2-4 нед): ___________
+Среднесрочные (1-3 мес): ___________
+Долгосрочные: ___________
+
+─────────────────────────────────────
+ЭТАП 1 — РАННИЙ (1-2 неделя)
+Задачи: уменьшение боли, отёка, профилактика атрофии
+
+Упражнения:
+1. ___________ — ___ раз × ___ подходов
+2. ___________ — ___ раз × ___ подходов
+3. ___________ — ___ раз × ___ подходов
+
+Физиотерапия: ___________
+Ограничения: ___________
+
+─────────────────────────────────────
+ЭТАП 2 — ВОССТАНОВИТЕЛЬНЫЙ (3-8 неделя)
+Задачи: объём движений, укрепление мышц
+
+Упражнения:
+1. ___________ — ___ раз × ___ подходов
+2. ___________ — ___ раз × ___ подходов
+
+─────────────────────────────────────
+ЭТАП 3 — ФУНКЦИОНАЛЬНЫЙ (2-4 месяц)
+Задачи: возврат к привычной активности
+
+Критерии завершения:
+— ВАШ ≤ ___ / 10
+— Объём движений ≥ ___% нормы
+— Функциональные тесты: ___________
+
+Подпись реабилитолога: ___________`},
+
+  epicrisis:{title:'Выписной эпикриз',desc:'Итог лечения, рекомендации',body:`ВЫПИСНОЙ ЭПИКРИЗ
+
+Дата: ___________
+ФИО пациента: ___________
+Дата рождения: ___________
+Период лечения: ___________ — ___________
+
+─────────────────────────────────────
+ДИАГНОЗ (МКБ-10): ___________
+
+ПРОВЕДЁННОЕ ЛЕЧЕНИЕ:
+— PRP-терапия: ___ инъекции, даты: ___________
+— УЗИ-контроль: ___________
+— Физиотерапия: ___________
+— ЛФК: ___________
+— Подология: ___________
+
+─────────────────────────────────────
+ДИНАМИКА:
+ВАШ до лечения: ___ / 10
+ВАШ после лечения: ___ / 10
+Объём движений: ___________
+Функциональный результат: ___________
+
+─────────────────────────────────────
+РЕКОМЕНДАЦИИ:
+— Контрольный осмотр через: ___________
+— Физическая активность: ___________
+— Препараты: ___________
+— Ограничения: ___________
+
+Подпись врача: ___________ Печать: ___________`},
+
+  consent:{title:'Информированное согласие (PRP)',desc:'Правовой документ для пациента',body:`ИНФОРМИРОВАННОЕ ДОБРОВОЛЬНОЕ СОГЛАСИЕ
+НА ПРОВЕДЕНИЕ PRP-ТЕРАПИИ
+
+Я, ___________
+(ФИО пациента полностью)
+Дата рождения: ___________
+
+настоящим подтверждаю, что врач клиники «АльтернативА» разъяснил мне суть метода PRP-терапии:
+
+— PRP (Platelet Rich Plasma) — обогащённая тромбоцитами плазма, полученная из собственной крови пациента.
+— Процедура включает забор венозной крови, центрифугирование и введение плазмы в поражённый сустав.
+
+Я ознакомлен(а) с возможными рисками:
+— Боль и дискомфорт в месте инъекции 24-72 часа
+— Временный отёк в зоне введения
+— Редко: инфекционные осложнения, аллергические реакции
+
+Я подтверждаю, что не имею противопоказаний:
+— Онкологические заболевания — нет
+— Тромбоцитопения — нет
+— Активная инфекция — нет
+— Беременность — нет
+— Антикоагулянты — нет / отменены
+
+Я даю СОГЛАСИЕ на проведение PRP-терапии.
+
+Пациент: ___________ / ___________
+                   (подпись)    (дата)
+
+Врач: ___________ Печать: ___________`},
+
+  memo:{title:'Памятка: подготовка к PRP',desc:'Рассылка пациентам в WhatsApp',body:`Уважаемый(ая) [Имя]!
+
+Напоминаем о вашей процедуре PRP-терапии [дата, время].
+
+КАК ПОДГОТОВИТЬСЯ:
+
+✓ За 3 дня — отменить НПВС
+  (аспирин, ибупрофен, диклофенак, нимесулид)
+
+✓ За 2 дня — исключить алкоголь
+
+✓ Накануне — хорошо выспаться
+
+✓ В день процедуры:
+  — лёгкий завтрак (не голодать)
+  — взять результаты анализов крови (если есть)
+  — удобная одежда с доступом к зоне введения
+
+ПОСЛЕ ПРОЦЕДУРЫ:
+⚠ Возможна боль в месте укола 1-3 дня — это норма
+⚠ Не принимать НПВС ещё [N] дней после
+⚠ Исключить тепловые процедуры 48 часов
+⚠ Ограничить нагрузку на [N] дней
+
+Если боль сильная или нарастает — звоните: [телефон]
+
+Ждём вас! 🏥 Клиника «АльтернативА»`}
+};
+
+let curTpl='ortho';
+function loadTpl(el,key){
+  document.querySelectorAll('.tplcard').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  curTpl=key;
+  const t=TPLS[key];
+  document.getElementById('tpl-title').textContent=t.title;
+  document.getElementById('tpl-desc').textContent=t.desc;
+  document.getElementById('tpl-body').textContent=t.body;
+}
+
+async function aiTplFill(){
+  const t=TPLS[curTpl];
+  const q=`Заполни шаблон "${t.title}" для демо-пациента Смирновой Е.А. (54 г., M17.1 — гонартроз правого КС 2 ст., ВАШ 6/10). Используй структуру шаблона:\n\n${t.body}`;
+  convs.tpl.push({role:'user',content:q});
+  addMsg('tpl','user',`AI-заполнение шаблона: ${t.title}`);
+  addLD('tpl');
+  const txt=await claude(convs.tpl);
+  rmLD('tpl');
+  convs.tpl.push({role:'assistant',content:txt});
+  addMsg('tpl','bot',txt);
+  document.getElementById('tpl-body').textContent=txt;
+}
+
+function copyTpl(){
+  const el=document.getElementById('tpl-body');
+  navigator.clipboard.writeText(el.textContent).then(()=>toast('📋 Шаблон скопирован'));
+}
+
+// Doc generator
+async function genDoc(){
+  const tp=document.getElementById('doc-type').value;
+  const ex=document.getElementById('doc-extra').value;
+  const out=document.getElementById('doc-out');
+  const txt=document.getElementById('doc-txt');
+  out.style.display='block';
+  txt.textContent='🔄 AI формирует документ...';
+  const q=`Сформируй документ: "${tp}" для пациента Смирновой Е.А. (54 г., M17.1). ${ex?'Дополнительно: '+ex:''}`;
+  const res=await claude([{role:'user',content:q}]);
+  txt.textContent=res;
+}
+
+// Init first template
+document.addEventListener('DOMContentLoaded',()=>{
+  const t=TPLS['ortho'];
+  document.getElementById('tpl-title').textContent=t.title;
+  document.getElementById('tpl-desc').textContent=t.desc;
+  document.getElementById('tpl-body').textContent=t.body;
+});
+</script>
+
+</body>
+</html>
